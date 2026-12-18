@@ -1,0 +1,11 @@
+/* Fixed 304px cards, as in the Figma design: one column on phones, up to four at 1280px. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 304px);
+  justify-content: center;
+  column-gap: 14.67px;
+  row-gap: 10px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px 10px;
+}
