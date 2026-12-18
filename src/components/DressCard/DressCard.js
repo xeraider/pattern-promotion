@@ -1,24 +1,17 @@
-import Link from "next/link";
-import Image from "next/image";
+import PhotoCarousel from "@/components/PhotoCarousel/PhotoCarousel";
 import { dressImageUrl } from "@/data/dresses";
 import styles from "./DressCard.module.css";
 
 export default function DressCard({ dress, preload = false }) {
-  const mainPhoto = dress.photos[0];
+  const photos = dress.photos.map((file, index) => ({
+    src: dressImageUrl(dress.slug, file),
+    alt: `${dress.name}, photo ${index + 1} of ${dress.photos.length}`,
+  }));
 
   return (
     <article className={styles.card}>
       <div className={styles.photo}>
-        {mainPhoto && (
-          <Image
-            src={dressImageUrl(dress.slug, mainPhoto)}
-            alt={dress.name}
-            fill
-            sizes="304px"
-            preload={preload}
-            className={styles.image}
-          />
-        )}
+        <PhotoCarousel photos={photos} label={`${dress.name} photos`} preload={preload} />
       </div>
 
       <div className={styles.content}>
@@ -31,10 +24,9 @@ export default function DressCard({ dress, preload = false }) {
               [PRICE] <span className={styles.priceUnit}>/ [UNIT]</span>
             </p>
           </div>
-          {/* The single dress page doesn't exist yet, so this link 404s for now. */}
-          <Link href={`/dresses/${dress.slug}`} className={styles.button}>
+          <button type="button" className={styles.button}>
             Request dates
-          </Link>
+          </button>
         </div>
       </div>
     </article>
