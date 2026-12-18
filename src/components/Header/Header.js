@@ -7,13 +7,13 @@ import styles from "./Header.module.css";
 export default function Header() {
   // Phones get the "PP" mark on its own; wider screens get the mark with the name.
   const alt = "Pattern Promotion home";
-  const common = { alt, width: 212, height: 212, preload: true };
+  const common = { alt, preload: true };
   const {
     props: { srcSet: desktopSrcSet },
-  } = getImageProps({ ...common, src: "/images/logo.png" });
+  } = getImageProps({ ...common, width: 126, height: 90, src: "/images/logo.png" });
   const {
     props: { srcSet: mobileSrcSet, ...imgProps },
-  } = getImageProps({ ...common, width: 124, height: 124, src: "/images/logo-mark.png" });
+  } = getImageProps({ ...common, width: 56, height: 56, src: "/images/logo-mark.png" });
 
   return (
     <header className={styles.header}>

@@ -30,7 +30,7 @@ There is no test runner configured.
 
 ## Structure
 
-`src/app/` exists. Create the other folders when they're first needed.
+`src/app/`, `src/components/` and `src/data/` exist. Create the other folders when they're first needed.
 
 ```
 src/
@@ -43,6 +43,7 @@ src/
   utils/                  plain functions with no React, e.g. dates
   data/                   dress details, until there is a database
 public/images/products/<slug>/    photos, one folder per dress
+public/images/            logo.png, logo-mark.png (phones), icons/ (menu, social)
 docs/progress.md          what's done, what's next, decisions
 ```
 
