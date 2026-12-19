@@ -2,6 +2,7 @@
 
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
+import RequestDates from "@/components/RequestDates/RequestDates";
 import styles from "./QuickView.module.css";
 
 const MEASUREMENTS = [
@@ -21,7 +22,7 @@ function getSpecs({ sizes, colour, material, fit, stretch }) {
   ].filter((spec) => spec.value !== null);
 }
 
-// Opens as soon as it is rendered. Request dates stays disabled until date picking exists.
+// Opens as soon as it is rendered.
 export default function QuickView({ dress, photos, onClose }) {
   const dialogRef = useRef(null);
   const titleId = useId();
@@ -143,10 +144,7 @@ export default function QuickView({ dress, photos, onClose }) {
             </table>
           </div>
 
-          <button type="button" disabled className={styles.requestButton}>
-            <span>Request dates</span>
-            <span className={styles.price}>[PRICE] / [UNIT]</span>
-          </button>
+          <RequestDates />
         </div>
       </div>
 

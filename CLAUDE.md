@@ -27,11 +27,12 @@ There is no test runner configured.
     - `cacheComponents`: data loaded at request time needs a `<Suspense>` boundary or `"use cache"`.
     - `partialPrefetching`: changes how links preload pages.
 - Map: `react-leaflet` + `leaflet` with OpenStreetMap tiles. Leaflet needs `window`, so load it with `dynamic(..., { ssr: false })`.
+- Date picker: `react-day-picker` inside a `@radix-ui/react-popover`, styled with CSS Modules. Don't use the popover's `Portal` inside a `<dialog>`: the content can't be clicked.
 - Database: not chosen yet.
 
 ## Structure
 
-`src/app/`, `src/components/` and `src/data/` exist. Create the other folders when they're first needed.
+`src/hooks/` doesn't exist yet. Create it when it's first needed.
 
 ```
 src/

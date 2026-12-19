@@ -1,0 +1,245 @@
+.request {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.primary,
+.dates {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-modal-accent);
+  color: var(--color-on-accent);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.dates {
+  border: 1px solid var(--color-modal-border);
+  background: var(--color-background);
+  color: var(--color-modal-text);
+  font-size: 15px;
+}
+
+.change {
+  color: var(--color-modal-accent);
+  font-size: 14px;
+}
+
+.price {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Radix sets the height variable to the space left on screen. */
+.popover {
+  z-index: 1;
+  width: 306px;
+  max-height: var(--radix-popover-content-available-height);
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-modal-border);
+  border-radius: 10px;
+  background: var(--color-background);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  color: var(--color-modal-text);
+  font-size: 14px;
+}
+
+.popover:focus {
+  outline: none;
+}
+
+/* The month arrows sit on either side of the month name. */
+.months {
+  position: relative;
+}
+
+.nav {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+}
+
+.navButton {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-button);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.navButton[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.3;
+}
+
+.chevron {
+  width: 16px;
+  height: 16px;
+  fill: currentcolor;
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  font-weight: 600;
+}
+
+.grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 2px;
+  table-layout: fixed;
+}
+
+.weekday {
+  height: 28px;
+  color: var(--color-modal-text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.day {
+  height: 38px;
+  padding: 0;
+  text-align: center;
+}
+
+.dayButton {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: var(--radius-button);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.today .dayButton {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.disabled {
+  color: var(--color-modal-text-muted);
+  opacity: 0.45;
+}
+
+.disabled .dayButton {
+  cursor: not-allowed;
+}
+
+/* Tinted strip across the chosen days, solid on the first and last. */
+.selected {
+  background: var(--color-modal-surface);
+}
+
+.rangeStart {
+  border-radius: var(--radius-button) 0 0 var(--radius-button);
+}
+
+.rangeEnd {
+  border-radius: 0 var(--radius-button) var(--radius-button) 0;
+}
+
+.rangeStart.rangeEnd {
+  border-radius: var(--radius-button);
+}
+
+.rangeStart .dayButton,
+.rangeEnd .dayButton {
+  background: var(--color-modal-accent);
+  color: var(--color-on-accent);
+}
+
+@media (hover: hover) {
+  .navButton:not([aria-disabled="true"]):hover,
+  .day:not(.disabled, .rangeStart, .rangeEnd) .dayButton:hover {
+    background: var(--color-modal-border);
+  }
+}
+
+.status {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-modal-border);
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.note {
+  margin-top: 4px;
+  color: var(--color-modal-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.clear,
+.done {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-modal-border);
+  border-radius: var(--radius-button);
+  background: var(--color-background);
+  color: var(--color-modal-text);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.done {
+  border-color: transparent;
+  background: var(--color-modal-accent);
+  color: var(--color-on-accent);
+}
+
+.clear:disabled,
+.done:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.primary:focus-visible,
+.dates:focus-visible,
+.navButton:focus-visible,
+.dayButton:focus-visible,
+.clear:focus-visible,
+.done:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
