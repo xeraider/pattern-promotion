@@ -2,6 +2,7 @@
 
 import { Resend } from "resend";
 import { z } from "zod";
+import { isRateLimited } from "@/lib/rateLimit";
 
 const supportSchema = z.object({
   name: z
@@ -48,6 +49,16 @@ async function sendEmail({ name, email, message }) {
   if (error) throw new Error(`${error.name}: ${error.message}`);
 }
 
+// Support doesn't otherwise need the database, so a database problem mustn't block messages.
+async function hasSentTooMany() {
+  try {
+    return await isRateLimited("support", { limit: 5, minutes: 60 });
+  } catch (error) {
+    console.error("Support rate limit not checked:", error.message);
+    return false;
+  }
+}
+
 export async function sendSupportMessage(previousState, formData) {
   // People can't see this field, so only bots fill it in. Pretend it worked.
   if (textValue(formData, "pp-extra")) return { status: "success" };
@@ -66,6 +77,8 @@ export async function sendSupportMessage(previousState, formData) {
       values,
     };
   }
+
+  if (await hasSentTooMany()) return { status: "limited", values };
 
   try {
     await sendEmail(result.data);

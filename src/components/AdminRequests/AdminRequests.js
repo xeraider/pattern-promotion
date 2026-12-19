@@ -1,5 +1,5 @@
 import { logOut } from "@/components/AdminLogin/adminSession";
-import { listRequests } from "@/lib/requests";
+import { canCancel, listRequests } from "@/lib/requests";
 import { formatDateRange, fromDateString } from "@/utils/dates";
 import DecisionButtons from "./DecisionButtons";
 import styles from "./AdminRequests.module.css";
@@ -12,7 +12,7 @@ const sentAtFormat = new Intl.DateTimeFormat("en-NZ", {
 
 export default async function AdminRequests() {
   // Sends anyone who isn't logged in to the login page.
-  const { pending, accepted, declined } = await listRequests();
+  const { pending, accepted, declined, cancelled } = await listRequests();
 
   return (
     <>
@@ -27,6 +27,7 @@ export default async function AdminRequests() {
       <RequestGroup title="Pending" requests={pending} />
       <RequestGroup title="Accepted" requests={accepted} />
       <RequestGroup title="Declined" requests={declined} />
+      <RequestGroup title="Cancelled" requests={cancelled} />
     </>
   );
 }
@@ -44,7 +45,9 @@ function RequestGroup({ title, requests }) {
           {requests.map((request) => (
             <li key={request.id} className={styles.card}>
               <RequestDetails request={request} />
-              {request.status === "pending" && <DecisionButtons id={request.id} />}
+              {(request.status === "pending" || canCancel(request)) && (
+                <DecisionButtons id={request.id} isPending={request.status === "pending"} />
+              )}
             </li>
           ))}
         </ul>

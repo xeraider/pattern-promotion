@@ -1,9 +1,15 @@
-+# Progress
+# Progress
 
 ## Working on now
-- Rental requests work with the real database and emails. Still to do:
+- Rental requests work with the real database and emails, and are merged. Still to do:
   1. Accept a real request, then check the email arrives and its days are disabled in the calendar
-  2. Before going live, add every setting from `.env.local` to the host, and allow the host in Atlas
+  2. Test the newest changes, which pass lint and build but aren't committed or tried by hand:
+     - The calendar won't finish a one-day range
+     - A new request also emails us
+     - Cancelling an accepted request frees its days and emails the customer
+     - The sixth support message in an hour shows the limit message and keeps the text
+  3. Before going live, add every setting from `.env.local` to the host, and allow the host in Atlas
+  4. Check the host sets `x-forwarded-for` itself. The login, request and support limits rely on it
 
 ## Version 1 features
 - [x] Page shell: header, footer, navigation
@@ -11,7 +17,7 @@
 - [x] Quick view modal (replaces the single dress page): photos, details, measurements
 - [x] Request dates: calendar, details form, and an email saying it was received
 - [x] Availability: days taken by accepted requests are disabled in the calendar
-- [x] Admin dashboard (`/admin`): accept or decline requests, which emails the customer
+- [x] Admin dashboard (`/admin`): accept, decline or cancel requests, which emails the customer
 - [x] About page (`/about`): location banner, contact details, map
 - [x] Support page (`/support`): the form emails the inbox, and Reply goes to the customer.
   Before going live, add the three settings from `.env.local` to the host
@@ -19,10 +25,14 @@
   email and website must be filled in before going live
 
 ## To decide
-- Minimum rental length. One day is allowed now. The maximum is 7 days (`MAX_RENTAL_DAYS`).
-- Whether to add an email to us for each new request, and a way to cancel an accepted one.
+- Where to host the site. The domain still points to Rocketspark.
+  - Vercel's free plan doesn't allow commercial use, so it would need Pro. Its docs say it
+    sets `x-forwarded-for` itself.
+  - Netlify's free plan allows commercial use. Check that it supports `cacheComponents` and
+    sets that header.
+- A Privacy Policy, needed before going live. The terms mention one, and we now store addresses
+  and phone numbers. It must also say how long we keep customer details.
 - Whether to restyle the support form's thank-you message to match Figma's "Response" screen.
-- Whether the support form needs a rate limit. The hidden field only stops simple bots.
 
 ## Still placeholders (fill in by hand)
 - `sizes` in `src/data/dresses.js`: list only the size we own. Customers aren't asked for a size.
@@ -74,6 +84,12 @@
 
 - MongoDB Atlas M0 holds requests. It has no automatic backups.
 - There is one of each dress, so an accepted request blocks the whole dress. Pending ones don't.
+- Requests are for 2 to 7 days (`MIN_RENTAL_DAYS` and `MAX_RENTAL_DAYS`).
+- An accepted request can be cancelled only before its first day. After that the customer may
+  have the dress, so its days stay taken.
+- The new request email to us has only the dress and dates. Customer details stay in `/admin`.
+- The support form allows 5 messages an hour per visitor. If the database is down, messages
+  still send.
 - Dates are stored as `YYYY-MM-DD` text, so time zones can't move them to another day.
 - Emails to customers never include text they typed, so the form can't send spam to strangers.
 - The accepted email says "accepted", not "confirmed", because the terms want payment first.
@@ -103,4 +119,6 @@
   text kept if sending fails
 - Rental requests: details form, saved in MongoDB, admin dashboard at `/admin`, and customer
   emails when a request is received, accepted or declined
+- Minimum rental length, an email to us for each new request, cancelling accepted requests in
+  `/admin`, and a support form rate limit. Not yet tested with the real database and emails
 - Verified `patternpromotion.co.nz` in Resend, and tested the request and decline emails

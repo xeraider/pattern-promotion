@@ -2,14 +2,22 @@
 
 import { refresh } from "next/cache";
 import { sendRequestEmail } from "@/lib/email";
-import { acceptRequest, declineRequest, markEmailSent } from "@/lib/requests";
+import { acceptRequest, cancelRequest, declineRequest, markEmailSent } from "@/lib/requests";
 import { requireAdmin } from "@/lib/session";
 import { textValue } from "@/utils/formData";
+
+const decisions = new Map([
+  ["accepted", acceptRequest],
+  ["declined", declineRequest],
+  ["cancelled", cancelRequest],
+]);
 
 const problems = {
   taken: "These dates are already taken by an accepted request.",
   past: "The first day has passed, so this can't be accepted.",
   decided: "This request has already been decided. Reload the page.",
+  started: "The rental has started, so this can't be cancelled.",
+  notAccepted: "This request is no longer accepted. Reload the page.",
 };
 
 export async function decideRequest(previousState, formData) {
@@ -17,13 +25,12 @@ export async function decideRequest(previousState, formData) {
 
   const id = textValue(formData, "id");
   const decision = textValue(formData, "decision");
-  if (decision !== "accepted" && decision !== "declined") {
-    return { error: "Choose Accept or Decline." };
-  }
+  const saveDecision = decisions.get(decision);
+  if (!saveDecision) return { error: "Choose Accept, Decline or Cancel request." };
 
   let result;
   try {
-    result = await (decision === "accepted" ? acceptRequest(id) : declineRequest(id));
+    result = await saveDecision(id);
   } catch (error) {
     console.error("Decision not saved:", error.message);
     return { error: "The decision couldn't be saved. Please try again." };

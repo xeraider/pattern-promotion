@@ -6,6 +6,11 @@ import styles from "./SupportForm.module.css";
 
 const initialState = { status: "idle" };
 
+const problems = {
+  failed: "Your message couldn't be sent. Please try again.",
+  limited: "You've sent a lot of messages. Please try again in an hour.",
+};
+
 // Sending `null` instead of form data resets the form.
 function submitOrReset(previousState, formData) {
   if (formData === null) return initialState;
@@ -112,9 +117,9 @@ export default function SupportForm() {
         <button type="submit" disabled={pending} className={styles.button}>
           {pending ? "Sending…" : "Submit"}
         </button>
-        {status === "failed" && (
+        {problems[status] && (
           <p role="alert" className={styles.error}>
-            Your message couldn&apos;t be sent. Please try again.
+            {problems[status]}
           </p>
         )}
       </div>
