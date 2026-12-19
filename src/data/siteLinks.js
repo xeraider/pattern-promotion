@@ -1,15 +1,15 @@
 // Links used by the header and footer.
-// /location, /about and /terms don't exist yet, and the social URLs are placeholders.
+// /terms doesn't exist yet, and the social URLs are placeholders.
 
 export const mainLinks = [
   { href: "/", label: "Rent" },
-  { href: "/contact", label: "Contact Us" },
-  { href: "/location", label: "Location" },
+  { href: "/about", label: "About" },
+  { href: "/support", label: "Support" },
 ];
 
 export const footerLinks = [
-  { href: "/contact", label: "Contact Us" },
-  { href: "/about", label: "About Us" },
+  { href: "/about", label: "About" },
+  { href: "/support", label: "Support" },
   { href: "/terms", label: "Terms & Conditions" },
 ];
 

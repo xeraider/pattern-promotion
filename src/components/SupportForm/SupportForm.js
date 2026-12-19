@@ -1,15 +1,15 @@
-import styles from "./ContactForm.module.css";
+import styles from "./SupportForm.module.css";
 
 // Submit stays disabled until there is somewhere to send the messages.
-export default function ContactForm() {
+export default function SupportForm() {
   return (
     <form className={styles.form}>
-      <h1 className={styles.title}>Contact Us</h1>
+      <h1 className={styles.title}>Support</h1>
 
       <div className={styles.field}>
-        <label htmlFor="contact-name">Name *</label>
+        <label htmlFor="support-name">Name *</label>
         <input
-          id="contact-name"
+          id="support-name"
           name="name"
           type="text"
           autoComplete="name"
@@ -20,9 +20,9 @@ export default function ContactForm() {
       </div>
 
       <div className={styles.field}>
-        <label htmlFor="contact-email">Email *</label>
+        <label htmlFor="support-email">Email *</label>
         <input
-          id="contact-email"
+          id="support-email"
           name="email"
           type="email"
           autoComplete="email"
@@ -33,9 +33,9 @@ export default function ContactForm() {
       </div>
 
       <div className={styles.field}>
-        <label htmlFor="contact-message">Describe your problem *</label>
+        <label htmlFor="support-message">Describe your problem *</label>
         <textarea
-          id="contact-message"
+          id="support-message"
           name="message"
           required
           className={`${styles.control} ${styles.message}`}
@@ -46,7 +46,6 @@ export default function ContactForm() {
         <button
           type="submit"
           disabled
-          aria-describedby="contact-status"
           className={styles.button}
         >
           Submit
