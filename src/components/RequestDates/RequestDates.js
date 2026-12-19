@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { DayPicker } from "react-day-picker";
-import { formatDate, formatDateRange } from "@/utils/dates";
+import { MAX_RENTAL_DAYS } from "@/data/rentalSettings";
+import { formatDate, formatDateRange, fromDateString } from "@/utils/dates";
 import styles from "./RequestDates.module.css";
 
 const calendarClassNames = {
@@ -31,11 +32,35 @@ function getStatus(range, isComplete) {
   return "Choose your first day.";
 }
 
-// Send request stays disabled until there is somewhere to send the requests.
-export default function RequestDates() {
+// Loads again each time the calendar is shown, so the days stay up to date.
+function useUnavailableDays(slug) {
+  const [result, setResult] = useState({ status: "loading", days: [] });
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function load() {
+      try {
+        const response = await fetch(`/api/availability/${slug}`, { signal: controller.signal });
+        if (!response.ok) throw new Error("Availability not loaded");
+        const { days } = await response.json();
+        setResult({ status: "ready", days: days.map(fromDateString) });
+      } catch {
+        if (!controller.signal.aborted) setResult({ status: "failed", days: [] });
+      }
+    }
+
+    load();
+    return () => controller.abort();
+  }, [slug]);
+
+  return result;
+}
+
+export default function RequestDates({ slug, range, onRangeChange, onContinue }) {
   const [today] = useState(() => new Date());
   const [isOpen, setIsOpen] = useState(false);
-  const [range, setRange] = useState();
+  const unavailable = useUnavailableDays(slug);
   const isComplete = Boolean(range?.from && range?.to);
 
   return (
@@ -67,9 +92,11 @@ export default function RequestDates() {
           <DayPicker
             mode="range"
             selected={range}
-            onSelect={setRange}
+            onSelect={onRangeChange}
             resetOnSelect
-            disabled={{ before: today }}
+            excludeDisabled
+            max={MAX_RENTAL_DAYS - 1}
+            disabled={[{ before: today }, ...unavailable.days]}
             startMonth={today}
             defaultMonth={range?.from ?? today}
             weekStartsOn={1}
@@ -80,6 +107,14 @@ export default function RequestDates() {
           <p className={styles.status} aria-live="polite">
             {getStatus(range, isComplete)}
           </p>
+          {unavailable.status === "loading" && (
+            <p className={styles.note}>Checking which dates are taken…</p>
+          )}
+          {unavailable.status === "failed" && (
+            <p className={styles.note}>
+              We couldn&apos;t check which dates are taken. You can still send a request.
+            </p>
+          )}
           <p className={styles.note}>This is a request. Dates aren&apos;t confirmed until we reply.</p>
 
           <div className={styles.actions}>
@@ -87,7 +122,7 @@ export default function RequestDates() {
               type="button"
               className={styles.clear}
               disabled={!range}
-              onClick={() => setRange(undefined)}
+              onClick={() => onRangeChange(undefined)}
             >
               Clear
             </button>
@@ -99,8 +134,8 @@ export default function RequestDates() {
       </Popover.Root>
 
       {isComplete && (
-        <button type="button" disabled className={styles.primary}>
-          <span>Send request</span>
+        <button type="button" className={styles.primary} onClick={onContinue}>
+          <span>Continue</span>
           <span className={styles.price}>[PRICE] / [UNIT]</span>
         </button>
       )}

@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { Activity, useId, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import RequestDates from "@/components/RequestDates/RequestDates";
+import RequestForm from "@/components/RequestForm/RequestForm";
 import styles from "./QuickView.module.css";
 
 const MEASUREMENTS = [
@@ -27,6 +28,10 @@ export default function QuickView({ dress, photos, onClose }) {
   const dialogRef = useRef(null);
   const titleId = useId();
   const [photoIndex, setPhotoIndex] = useState(0);
+  const [range, setRange] = useState();
+  // Kept separate from `range`, which is incomplete while new dates are being picked.
+  const [requestedRange, setRequestedRange] = useState();
+  const [isRequesting, setIsRequesting] = useState(false);
   const photo = photos[photoIndex];
 
   // Not every dress has a waist measurement, so only show columns that have values.
@@ -55,6 +60,11 @@ export default function QuickView({ dress, photos, onClose }) {
 
   function stepPhoto(step) {
     setPhotoIndex((photoIndex + step + photos.length) % photos.length);
+  }
+
+  function handleContinue() {
+    setRequestedRange(range);
+    setIsRequesting(true);
   }
 
   return (
@@ -104,47 +114,65 @@ export default function QuickView({ dress, photos, onClose }) {
         </div>
 
         <div className={styles.info}>
-          <div className={styles.details}>
-            <p className={styles.label}>Quick view</p>
-            <h2 id={titleId} className={styles.name}>
-              {dress.name}
-            </h2>
+          {/* Activity hides a step without losing what was typed in it. */}
+          <Activity mode={isRequesting ? "hidden" : "visible"}>
+            <div className={styles.details}>
+              <p className={styles.label}>Quick view</p>
+              <h2 id={titleId} className={styles.name}>
+                {dress.name}
+              </h2>
 
-            <dl className={styles.specs}>
-              {getSpecs(dress).map((spec) => (
-                <div key={spec.label} className={styles.spec}>
-                  <dt>{spec.label}</dt>
-                  <dd>{spec.value}</dd>
-                </div>
-              ))}
-            </dl>
+              <dl className={styles.specs}>
+                {getSpecs(dress).map((spec) => (
+                  <div key={spec.label} className={styles.spec}>
+                    <dt>{spec.label}</dt>
+                    <dd>{spec.value}</dd>
+                  </div>
+                ))}
+              </dl>
 
-            <table className={styles.measurements}>
-              <caption>Measurements (inches)</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Size</th>
-                  {columns.map((column) => (
-                    <th key={column.key} scope="col">
-                      {column.label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {dress.sizes.map((size) => (
-                  <tr key={size}>
-                    <th scope="row">{size}</th>
+              <table className={styles.measurements}>
+                <caption>Measurements (inches)</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Size</th>
                     {columns.map((column) => (
-                      <td key={column.key}>{dress.measurements[size][column.key] ?? "–"}</td>
+                      <th key={column.key} scope="col">
+                        {column.label}
+                      </th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {dress.sizes.map((size) => (
+                    <tr key={size}>
+                      <th scope="row">{size}</th>
+                      {columns.map((column) => (
+                        <td key={column.key}>{dress.measurements[size][column.key] ?? "–"}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-          <RequestDates />
+            <RequestDates
+              slug={dress.slug}
+              range={range}
+              onRangeChange={setRange}
+              onContinue={handleContinue}
+            />
+          </Activity>
+
+          {requestedRange && (
+            <Activity mode={isRequesting ? "visible" : "hidden"}>
+              <RequestForm
+                dress={dress}
+                range={requestedRange}
+                onChangeDates={() => setIsRequesting(false)}
+              />
+            </Activity>
+          )}
         </div>
       </div>
 

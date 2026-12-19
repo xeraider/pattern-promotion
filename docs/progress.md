@@ -1,15 +1,17 @@
 +# Progress
 
 ## Working on now
-- Sending date requests. Customers can pick dates in the quick view modal, but
-  "Send request" in `RequestDates` is disabled because there is nowhere to send them.
+- Rental requests work with the real database and emails. Still to do:
+  1. Accept a real request, then check the email arrives and its days are disabled in the calendar
+  2. Before going live, add every setting from `.env.local` to the host, and allow the host in Atlas
 
 ## Version 1 features
 - [x] Page shell: header, footer, navigation
 - [x] Browse dresses (home page `/`, the "Rent" page)
 - [x] Quick view modal (replaces the single dress page): photos, details, measurements
-- [ ] Request dates: the calendar works, but requests can't be sent yet
-- [ ] Availability: the calendar can't show taken days until there is booking data
+- [x] Request dates: calendar, details form, and an email saying it was received
+- [x] Availability: days taken by accepted requests are disabled in the calendar
+- [x] Admin dashboard (`/admin`): accept or decline requests, which emails the customer
 - [x] About page (`/about`): location banner, contact details, map
 - [x] Support page (`/support`): the form emails the inbox, and Reply goes to the customer.
   Before going live, add the three settings from `.env.local` to the host
@@ -17,16 +19,13 @@
   email and website must be filled in before going live
 
 ## To decide
-- Where date requests go, and which database holds bookings.
-- How customers choose a size, and what contact details a request needs.
-- Minimum and maximum rental length. There is no limit now, and one day is allowed.
+- Minimum rental length. One day is allowed now. The maximum is 7 days (`MAX_RENTAL_DAYS`).
+- Whether to add an email to us for each new request, and a way to cancel an accepted one.
 - Whether to restyle the support form's thank-you message to match Figma's "Response" screen.
-- Which domain to verify in Resend. Until then, support emails can only go to the
-  Resend account's own address.
 - Whether the support form needs a rate limit. The hidden field only stops simple bots.
-- Postcode in `src/data/location.js`: Figma says 3210, OpenStreetMap says 3214.
 
 ## Still placeholders (fill in by hand)
+- `sizes` in `src/data/dresses.js`: list only the size we own. Customers aren't asked for a size.
 - Prices: cards, the modal and the calendar button show `[PRICE] / [UNIT]`. Need real prices and whether it's per day.
 - V-Neck Bodycon Dress - Black in `src/data/dresses.js`: material, fit and stretch.
   The modal hides them until they're filled in.
@@ -73,6 +72,14 @@
 - The thank-you message clears when you leave the page, because `cacheComponents` would
   otherwise keep it. Unsent drafts are kept.
 
+- MongoDB Atlas M0 holds requests. It has no automatic backups.
+- There is one of each dress, so an accepted request blocks the whole dress. Pending ones don't.
+- Dates are stored as `YYYY-MM-DD` text, so time zones can't move them to another day.
+- Emails to customers never include text they typed, so the form can't send spam to strangers.
+- The accepted email says "accepted", not "confirmed", because the terms want payment first.
+- Emails are sent from `patternpromotion.co.nz` through Resend. Its DNS is managed in Rocketspark.
+  Google handles incoming email, so never remove the Google records there.
+
 ## Done
 - Project created with Next.js
 - Home page from the Figma design: Header (logo, nav with burger menu on phones),
@@ -94,3 +101,6 @@
   and the numbers come from the order there
 - Support form sending: field errors, a "Sending" state, a thank-you message, and typed
   text kept if sending fails
+- Rental requests: details form, saved in MongoDB, admin dashboard at `/admin`, and customer
+  emails when a request is received, accepted or declined
+- Verified `patternpromotion.co.nz` in Resend, and tested the request and decline emails
