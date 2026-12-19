@@ -1,0 +1,146 @@
+"use client";
+
+import { useActionState } from "react";
+import { formatDateRange, toDateString } from "@/utils/dates";
+import { sendRentalRequest } from "./sendRentalRequest";
+import styles from "./RequestForm.module.css";
+
+const problems = {
+  failed: "Your request couldn't be sent. Please try again.",
+  limited: "You've sent a lot of requests. Please try again in an hour.",
+};
+
+// Outside the component so it only runs when the heading appears.
+function focusOnAppear(element) {
+  element?.focus();
+}
+
+export default function RequestForm({ dress, range, onChangeDates }) {
+  const [state, formAction, pending] = useActionState(sendRentalRequest, { status: "idle" });
+  const { status, errors = {}, values = {} } = state;
+
+  if (status === "success") {
+    return (
+      <div className={styles.thanks}>
+        <h2 ref={focusOnAppear} tabIndex={-1} className={styles.title}>
+          Thanks for your request
+        </h2>
+        <p className={styles.muted}>
+          Your dates aren&apos;t confirmed yet. We&apos;ll email you when we&apos;ve decided.
+        </p>
+      </div>
+    );
+  }
+
+  const from = toDateString(range.from);
+  const to = toDateString(range.to);
+  // Hide an old error once the customer has picked different dates.
+  const datesError = state.from === from && state.to === to ? state.datesError : null;
+
+  return (
+    <form action={formAction} className={styles.form}>
+      <input type="hidden" name="slug" value={dress.slug} />
+      <input type="hidden" name="from" value={from} />
+      <input type="hidden" name="to" value={to} />
+
+      <h2 ref={focusOnAppear} tabIndex={-1} className={styles.title}>
+        Your details
+      </h2>
+
+      <div className={styles.summary}>
+        <p>{dress.name}</p>
+        <p className={styles.dates}>
+          <span>{formatDateRange(range.from, range.to)}</span>
+          <button type="button" className={styles.change} onClick={onChangeDates}>
+            Change dates
+          </button>
+        </p>
+        {datesError && (
+          <p role="alert" className={styles.error}>
+            {datesError}
+          </p>
+        )}
+      </div>
+
+      <Field label="Name *" name="name" autoComplete="name" required values={values} errors={errors} />
+      <Field
+        label="Email *"
+        name="email"
+        type="email"
+        autoComplete="email"
+        required
+        values={values}
+        errors={errors}
+      />
+      <Field
+        label="Phone *"
+        name="phone"
+        type="tel"
+        autoComplete="tel"
+        required
+        values={values}
+        errors={errors}
+      />
+      <Field
+        as="textarea"
+        label="Delivery address *"
+        name="address"
+        autoComplete="street-address"
+        rows={3}
+        required
+        values={values}
+        errors={errors}
+      />
+      <Field
+        as="textarea"
+        label="Message (optional)"
+        name="message"
+        rows={3}
+        values={values}
+        errors={errors}
+      />
+
+      {/* Catches bots: hidden from people, so it should always be empty. */}
+      <div className={styles.honeypot} aria-hidden="true">
+        <label htmlFor="request-extra">Leave this empty</label>
+        <input id="request-extra" name="pp-extra" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
+
+      <div className={styles.field}>
+        <p className={styles.muted}>This is a request. Dates aren&apos;t confirmed until we reply.</p>
+        <button type="submit" disabled={pending} className={styles.button}>
+          {pending ? "Sending…" : "Send request"}
+        </button>
+        {problems[status] && (
+          <p role="alert" className={styles.error}>
+            {problems[status]}
+          </p>
+        )}
+      </div>
+    </form>
+  );
+}
+
+function Field({ as: Control = "input", label, name, values, errors, ...props }) {
+  const id = `request-${name}`;
+  const error = errors[name]?.[0];
+  return (
+    <div className={styles.field}>
+      <label htmlFor={id}>{label}</label>
+      <Control
+        {...props}
+        id={id}
+        name={name}
+        defaultValue={values[name]}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error && `${id}-error`}
+        className={styles.control}
+      />
+      {error && (
+        <p id={`${id}-error`} role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

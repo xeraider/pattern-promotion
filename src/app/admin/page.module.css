@@ -1,0 +1,5 @@
+.main {
+  flex: 1;
+  padding: 24px var(--space-page);
+  background: var(--color-background);
+}

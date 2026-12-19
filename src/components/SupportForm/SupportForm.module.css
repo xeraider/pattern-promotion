@@ -73,6 +73,25 @@
   text-align: center;
 }
 
+.error {
+  color: var(--color-error);
+}
+
+/* Off screen rather than `display: none`, which some bots look for. */
+.honeypot {
+  position: absolute;
+  left: -9999px;
+}
+
+.thanks {
+  text-align: center;
+}
+
+/* The thank-you heading is focused by code, not by the user. */
+.title:focus {
+  outline: none;
+}
+
 .control:focus-visible,
 .button:focus-visible {
   outline: 2px solid var(--color-accent);
