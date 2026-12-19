@@ -28,6 +28,7 @@ There is no test runner configured.
     - `partialPrefetching`: changes how links preload pages.
 - Map: `react-leaflet` + `leaflet` with OpenStreetMap tiles. Leaflet needs `window`, so load it with `dynamic(..., { ssr: false })`.
 - Date picker: `react-day-picker` inside a `@radix-ui/react-popover`, styled with CSS Modules. Don't use the popover's `Portal` inside a `<dialog>`: the content can't be clicked.
+- Support form: a Server Action (`sendSupportMessage.js`, beside `SupportForm.js`) validates with `zod` and emails through `resend`. It needs `RESEND_API_KEY`, `SUPPORT_EMAIL_TO` and `SUPPORT_EMAIL_FROM` in `.env.local`, and on the host when deployed.
 - Database: not chosen yet.
 
 ## Structure
@@ -40,7 +41,7 @@ src/
     layout.js             root layout, fonts and page metadata
     page.js               home page
     globals.css           colours, fonts and spacing as CSS variables, base styles
-  components/<Name>/      <Name>.js + <Name>.module.css
+  components/<Name>/      <Name>.js + <Name>.module.css, plus its Server Action if it has one
   hooks/                  useSomething.js, reusable React logic
   utils/                  plain functions with no React, e.g. dates
   data/                   dress details (until there is a database), site links, location

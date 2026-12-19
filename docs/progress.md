@@ -11,15 +11,19 @@
 - [ ] Request dates: the calendar works, but requests can't be sent yet
 - [ ] Availability: the calendar can't show taken days until there is booking data
 - [x] About page (`/about`): location banner, contact details, map
-- [ ] Support page (`/support`): layout done, but the form can't send yet (Submit is disabled)
-- [ ] Terms page (`/terms`): linked in the footer, doesn't exist yet (404)
+- [x] Support page (`/support`): the form emails the inbox, and Reply goes to the customer.
+  Before going live, add the three settings from `.env.local` to the host
+- [x] Terms page (`/terms`): all 16 sections are in, but the late return fee, business
+  email and website must be filled in before going live
 
 ## To decide
 - Where date requests go, and which database holds bookings.
 - How customers choose a size, and what contact details a request needs.
 - Minimum and maximum rental length. There is no limit now, and one day is allowed.
-- Where support messages go (e.g. email through a service). Then enable Submit and
-  build the "Response" screen from Figma that shows after sending.
+- Whether to restyle the support form's thank-you message to match Figma's "Response" screen.
+- Which domain to verify in Resend. Until then, support emails can only go to the
+  Resend account's own address.
+- Whether the support form needs a rate limit. The hidden field only stops simple bots.
 - Postcode in `src/data/location.js`: Figma says 3210, OpenStreetMap says 3214.
 
 ## Still placeholders (fill in by hand)
@@ -28,6 +32,8 @@
   The modal hides them until they're filled in.
 - Social links in `src/data/siteLinks.js`: `[INSTAGRAM_URL]`, `[WHATSAPP_URL]`.
 - About page in `src/components/AboutInfo/AboutInfo.js`: `[PHONE]` and `[EMAIL]`.
+- Terms in `src/data/terms.js`: late return fee and how often it's charged (section 7),
+  business email and website (section 16).
 
 ## Decisions (and why)
 - Customers request dates and I confirm by hand. No online payment for now.
@@ -60,6 +66,12 @@
   hides pages instead of removing them, and Leaflet crashes if its old map is reused.
 - The header is sticky. `body` uses `overflow-x: clip` because `hidden` stops it sticking.
   `--header-height` in `globals.css` must match the header, so update it with the logo size.
+- Support messages are emailed through Resend and checked on the server with Zod. They are
+  plain text, so nothing a customer types can become HTML. Reply goes to the customer.
+- The support form has a hidden field that only bots fill in. Those messages are dropped,
+  but the bot still sees the thank-you message.
+- The thank-you message clears when you leave the page, because `cacheComponents` would
+  otherwise keep it. Unsent drafts are kept.
 
 ## Done
 - Project created with Next.js
@@ -78,3 +90,7 @@
 - Footer: WhatsApp replaced LinkedIn and X, and the links are centred on desktop
 - Quick view modal from Figma, with each dress's details and a measurements table
 - Pop-up calendar in the modal for choosing the first and last day
+- Terms and conditions page: 16 numbered sections. The text is in `src/data/terms.js`,
+  and the numbers come from the order there
+- Support form sending: field errors, a "Sending" state, a thank-you message, and typed
+  text kept if sending fails
