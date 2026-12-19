@@ -26,6 +26,7 @@ There is no test runner configured.
     - `reactCompiler`: memoises automatically, so don't add `useMemo`, `useCallback` or `memo` by default.
     - `cacheComponents`: data loaded at request time needs a `<Suspense>` boundary or `"use cache"`.
     - `partialPrefetching`: changes how links preload pages.
+- Map: `react-leaflet` + `leaflet` with OpenStreetMap tiles. Leaflet needs `window`, so load it with `dynamic(..., { ssr: false })`.
 - Database: not chosen yet.
 
 ## Structure
@@ -41,9 +42,9 @@ src/
   components/<Name>/      <Name>.js + <Name>.module.css
   hooks/                  useSomething.js, reusable React logic
   utils/                  plain functions with no React, e.g. dates
-  data/                   dress details, until there is a database
+  data/                   dress details (until there is a database), site links, location
 public/images/products/<slug>/    photos, one folder per dress
-public/images/            logo.png, logo-mark.png (phones), icons/ (menu, social)
+public/images/            logo.svg, logo-mark.svg (phones), icons/ (menu, social, map pin)
 docs/progress.md          what's done, what's next, decisions
 ```
 

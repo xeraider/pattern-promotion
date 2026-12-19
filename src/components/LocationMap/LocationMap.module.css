@@ -1,0 +1,32 @@
+/* Holds the space while the map loads. `isolation` keeps Leaflet's layers below the phone menu. */
+.frame {
+  aspect-ratio: 4 / 3;
+  isolation: isolate;
+  background: var(--color-image-placeholder);
+}
+
+/* Nested under .frame and .map so these win over Leaflet's own styles. */
+.frame .map {
+  height: 100%;
+  font-family: inherit;
+}
+
+.map .address {
+  width: max-content;
+  max-width: 246px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: rgb(15 15 20 / 88%);
+  box-shadow: none;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  text-align: center;
+  white-space: normal;
+}
+
+.map .address::before {
+  border-top-color: rgb(15 15 20 / 88%);
+}

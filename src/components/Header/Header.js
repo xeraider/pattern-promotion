@@ -8,19 +8,25 @@ export default function Header() {
   // Phones get the "PP" mark on its own; wider screens get the mark with the name.
   const alt = "Pattern Promotion home";
   const common = { alt, preload: true };
+
   const {
-    props: { srcSet: desktopSrcSet },
-  } = getImageProps({ ...common, width: 126, height: 90, src: "/images/logo.png" });
+    props: { src: desktopSrc },
+  } = getImageProps({ ...common, width: 115, height: 115, src: "/images/logo.svg" });
+
   const {
-    props: { srcSet: mobileSrcSet, ...imgProps },
-  } = getImageProps({ ...common, width: 56, height: 56, src: "/images/logo-mark.png" });
+    props: imgProps
+  } = getImageProps({
+    ...common,
+    width: 72,
+    height: 72,
+    src: "/images/logo-mark.svg",
+  });
 
   return (
     <header className={styles.header}>
       <Link href="/" className={styles.logoLink}>
         <picture>
-          <source media="(min-width: 768px)" srcSet={desktopSrcSet} />
-          <source srcSet={mobileSrcSet} />
+          <source media="(min-width: 768px)" srcSet={desktopSrc} />
           <img {...imgProps} alt={alt} className={styles.logo} />
         </picture>
       </Link>

@@ -1,0 +1,163 @@
+"use client";
+
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import Image from "next/image";
+import styles from "./QuickView.module.css";
+
+const MEASUREMENTS = [
+  { key: "chest", label: "Chest" },
+  { key: "waist", label: "Waist" },
+  { key: "length", label: "Length" },
+];
+
+// Details that aren't known yet are null in the data and left out.
+function getSpecs({ sizes, colour, material, fit, stretch }) {
+  return [
+    { label: "Made in sizes", value: sizes.join(", ") },
+    { label: "Colour", value: colour },
+    { label: "Material", value: material },
+    { label: "Fit", value: fit },
+    { label: "Stretch", value: stretch === null ? null : stretch ? "Yes" : "No" },
+  ].filter((spec) => spec.value !== null);
+}
+
+// Opens as soon as it is rendered. Request dates stays disabled until date picking exists.
+export default function QuickView({ dress, photos, onClose }) {
+  const dialogRef = useRef(null);
+  const titleId = useId();
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const photo = photos[photoIndex];
+
+  // Not every dress has a waist measurement, so only show columns that have values.
+  const columns = MEASUREMENTS.filter(({ key }) =>
+    dress.sizes.some((size) => dress.measurements[size][key] !== undefined),
+  );
+
+  // Next.js hides the page instead of removing it when you navigate away.
+  // The cleanup also runs then, so the modal isn't still open on return.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+
+  // In development React runs the effect twice, so a close event can arrive
+  // after the dialog has already reopened.
+  function handleClose() {
+    if (!dialogRef.current?.open) onClose();
+  }
+
+  // The panel covers the whole dialog, so only backdrop clicks hit the dialog itself.
+  function handleDialogClick(event) {
+    if (event.target === event.currentTarget) event.currentTarget.close();
+  }
+
+  function stepPhoto(step) {
+    setPhotoIndex((photoIndex + step + photos.length) % photos.length);
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      className={styles.dialog}
+      onClose={handleClose}
+      onClick={handleDialogClick}
+    >
+      <div className={styles.panel}>
+        <div className={styles.gallery}>
+          <div className={styles.photo}>
+            <Image
+              key={photo.src}
+              src={photo.src}
+              alt={photo.alt}
+              fill
+              sizes="(min-width: 880px) 424px, 100vw"
+              className={styles.image}
+            />
+          </div>
+
+          {photos.length > 1 && (
+            <div className={styles.controls}>
+              <button
+                type="button"
+                className={styles.roundButton}
+                aria-label="Previous photo"
+                onClick={() => stepPhoto(-1)}
+              >
+                ‹
+              </button>
+              <p className={styles.position} aria-live="polite">
+                {photoIndex + 1} / {photos.length}
+              </p>
+              <button
+                type="button"
+                className={styles.roundButton}
+                aria-label="Next photo"
+                onClick={() => stepPhoto(1)}
+              >
+                ›
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className={styles.info}>
+          <div className={styles.details}>
+            <p className={styles.label}>Quick view</p>
+            <h2 id={titleId} className={styles.name}>
+              {dress.name}
+            </h2>
+
+            <dl className={styles.specs}>
+              {getSpecs(dress).map((spec) => (
+                <div key={spec.label} className={styles.spec}>
+                  <dt>{spec.label}</dt>
+                  <dd>{spec.value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <table className={styles.measurements}>
+              <caption>Measurements (inches)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Size</th>
+                  {columns.map((column) => (
+                    <th key={column.key} scope="col">
+                      {column.label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {dress.sizes.map((size) => (
+                  <tr key={size}>
+                    <th scope="row">{size}</th>
+                    {columns.map((column) => (
+                      <td key={column.key}>{dress.measurements[size][column.key] ?? "–"}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <button type="button" disabled className={styles.requestButton}>
+            <span>Request dates</span>
+            <span className={styles.price}>[PRICE] / [UNIT]</span>
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        className={`${styles.roundButton} ${styles.close}`}
+        aria-label="Close quick view"
+        onClick={() => dialogRef.current.close()}
+      >
+        ×
+      </button>
+    </dialog>
+  );
+}
