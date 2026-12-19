@@ -15,6 +15,5 @@ export const footerLinks = [
 
 export const socialLinks = [
   { href: "[INSTAGRAM_URL]", label: "Instagram", icon: "/images/icons/instagram.svg" },
-  { href: "[LINKEDIN_URL]", label: "LinkedIn", icon: "/images/icons/linkedin.svg" },
-  { href: "[X_URL]", label: "X", icon: "/images/icons/x.svg" },
+  { href: "[WHATSAPP_URL]", label: "WhatsApp", icon: "/images/icons/whatsapp.svg" },
 ];

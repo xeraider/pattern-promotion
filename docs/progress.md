@@ -20,7 +20,7 @@
 
 ## Still placeholders (fill in by hand)
 - Prices: cards show `[PRICE] / [UNIT]`. Need real prices and whether it's per day.
-- Social links in `src/data/siteLinks.js`: `[INSTAGRAM_URL]`, `[LINKEDIN_URL]`, `[X_URL]`.
+- Social links in `src/data/siteLinks.js`: `[INSTAGRAM_URL]`, `[WHATSAPP_URL]`.
 - About page in `src/components/AboutInfo/AboutInfo.js`: `[PHONE]` and `[EMAIL]`.
 
 ## Decisions (and why)

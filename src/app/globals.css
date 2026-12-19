@@ -14,6 +14,13 @@
   --color-hero: #f2efea;
   --color-hero-text: #4a4038;
 
+  /* Quick view modal */
+  --color-modal-text: #14171b;
+  --color-modal-text-muted: #4e545c;
+  --color-modal-border: #e0e4e8;
+  --color-modal-surface: #f3f4f5;
+  --color-modal-accent: #1468b7;
+
   /* Fonts */
   --font-sans: var(--font-inter), system-ui, sans-serif;
 
@@ -36,6 +43,11 @@ html {
   height: 100%;
   overflow-x: hidden;
   scroll-padding-top: var(--header-height);
+}
+
+/* Stops the page scrolling behind an open modal. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 html,

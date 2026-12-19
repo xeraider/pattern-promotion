@@ -54,16 +54,16 @@
 @media (min-width: 768px) {
   .footer {
     flex-direction: row;
-    justify-content: space-between;
     padding-top: 43px;
     padding-bottom: 43px;
   }
 
+  /* .brand and .social take equal width, which keeps the links centred. */
   .brand {
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: 8px;
-    width: 320px;
   }
 
   .links {
@@ -78,6 +78,8 @@
   }
 
   .social {
+    flex: 1;
+    justify-content: flex-end;
     gap: 30px;
   }
 }

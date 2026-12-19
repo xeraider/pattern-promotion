@@ -4,6 +4,7 @@
   height: 624px;
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   background: var(--color-background);
+  cursor: pointer;
 }
 
 .photo {
