@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px var(--space-page);
+  padding: 0 var(--space-page);
   border-bottom: 1px solid var(--color-divider);
   background: var(--color-background);
 }
@@ -14,19 +14,17 @@
 
 .logo {
   display: block;
-  width: 56px;
-  height: 56px;
+  width: 72px;
+  height: 72px;
 }
 
 @media (min-width: 768px) {
   .header {
-    padding-top: 15px;
-    padding-bottom: 15px;
     border-bottom: none;
   }
 
   .logo {
-    width: 126px;
-    height: 90px;
+    width: 115px;
+    height: 115px;
   }
 }
