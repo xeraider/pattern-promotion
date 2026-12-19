@@ -1,5 +1,5 @@
 // Links used by the header and footer.
-// /terms doesn't exist yet, and the social URLs are placeholders.
+// The social URLs are placeholders.
 
 export const mainLinks = [
   { href: "/", label: "Rent" },
