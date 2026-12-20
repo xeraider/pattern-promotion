@@ -2,8 +2,8 @@
 
 import { z } from "zod";
 import { dresses } from "@/data/dresses";
-import { MAX_RENTAL_DAYS } from "@/data/rentalSettings";
-import { sendRequestEmail } from "@/lib/email";
+import { MAX_RENTAL_DAYS, MIN_RENTAL_DAYS } from "@/data/rentalSettings";
+import { sendNewRequestAlert, sendRequestEmail } from "@/lib/email";
 import { isRateLimited } from "@/lib/rateLimit";
 import { areDatesFree, createRequest, markEmailSent } from "@/lib/requests";
 import { countDays, isDateString, todayInNewZealand } from "@/utils/dates";
@@ -40,6 +40,9 @@ function getDatesError(from, to) {
     return "Choose your first and last day again.";
   }
   if (from < todayInNewZealand()) return "Your first day has passed. Choose new dates.";
+  if (countDays(from, to) < MIN_RENTAL_DAYS) {
+    return `Choose at least ${MIN_RENTAL_DAYS} days.`;
+  }
   if (countDays(from, to) > MAX_RENTAL_DAYS) {
     return `Choose ${MAX_RENTAL_DAYS} days or fewer.`;
   }
@@ -92,12 +95,15 @@ export async function sendRentalRequest(previousState, formData) {
   }
 
   // The request is saved, so a failed email mustn't make the customer send it again.
-  try {
-    await sendRequestEmail("received", request);
-    await markEmailSent(id, "receivedEmailSent");
-  } catch (error) {
-    console.error("Request received email not sent:", error.message);
-  }
+  // The two emails are separate, so one failing doesn't stop the other.
+  await Promise.all([
+    sendRequestEmail("received", request)
+      .then(() => markEmailSent(id, "receivedEmailSent"))
+      .catch((error) => console.error("Request received email not sent:", error.message)),
+    sendNewRequestAlert(request).catch((error) =>
+      console.error("New request alert not sent:", error.message),
+    ),
+  ]);
 
   return { status: "success" };
 }

@@ -61,10 +61,11 @@ export async function listRequests() {
   await requireAdmin();
   const requests = (await getDb()).collection("requests");
 
-  const [pending, accepted, declined] = await Promise.all([
+  const [pending, accepted, declined, cancelled] = await Promise.all([
     requests.find({ status: "pending" }).sort({ from: 1, createdAt: 1 }).toArray(),
     requests.find({ status: "accepted" }).sort({ from: -1 }).limit(MAX_DECIDED_SHOWN).toArray(),
     requests.find({ status: "declined" }).sort({ decidedAt: -1 }).limit(MAX_DECIDED_SHOWN).toArray(),
+    requests.find({ status: "cancelled" }).sort({ cancelledAt: -1 }).limit(MAX_DECIDED_SHOWN).toArray(),
   ]);
 
   const withStringId = ({ _id, ...request }) => ({ id: _id.toString(), ...request });
@@ -72,6 +73,7 @@ export async function listRequests() {
     pending: pending.map(withStringId),
     accepted: accepted.map(withStringId),
     declined: declined.map(withStringId),
+    cancelled: cancelled.map(withStringId),
   };
 }
 
@@ -127,4 +129,42 @@ export async function declineRequest(id) {
   if (!ObjectId.isValid(id)) return { problem: "decided" };
   const request = await setDecision(await getDb(), id, "declined");
   return request ? { request } : { problem: "decided" };
+}
+
+// From its first day the customer may have the dress, so its days must stay taken.
+export function canCancel({ status, from }) {
+  return status === "accepted" && from > todayInNewZealand();
+}
+
+// Cancels an accepted request and frees its days. Returns the request, or the reason
+// it couldn't be cancelled.
+export async function cancelRequest(id) {
+  await requireAdmin();
+  if (!ObjectId.isValid(id)) return { problem: "notAccepted" };
+  const client = await getClient();
+  const db = await getDb();
+  const _id = new ObjectId(id);
+
+  const accepted = await db.collection("requests").findOne({ _id });
+  if (accepted?.status !== "accepted") return { problem: "notAccepted" };
+  if (!canCancel(accepted)) return { problem: "started" };
+
+  // Both writes happen or neither does.
+  const session = client.startSession();
+  try {
+    return await session.withTransaction(async () => {
+      // The customer hasn't been emailed about this decision yet.
+      const request = await db.collection("requests").findOneAndUpdate(
+        { _id, status: "accepted" },
+        { $set: { status: "cancelled", cancelledAt: new Date(), decisionEmailSent: false } },
+        { session, returnDocument: "after" },
+      );
+      if (!request) return { problem: "notAccepted" };
+
+      await db.collection("bookedDays").deleteMany({ requestId: _id }, { session });
+      return { request };
+    });
+  } finally {
+    await session.endSession();
+  }
 }

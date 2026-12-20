@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { DayPicker } from "react-day-picker";
-import { MAX_RENTAL_DAYS } from "@/data/rentalSettings";
+import { MAX_RENTAL_DAYS, MIN_RENTAL_DAYS } from "@/data/rentalSettings";
 import { formatDate, formatDateRange, fromDateString } from "@/utils/dates";
 import styles from "./RequestDates.module.css";
 
@@ -28,7 +28,9 @@ const calendarClassNames = {
 
 function getStatus(range, isComplete) {
   if (isComplete) return formatDateRange(range.from, range.to);
-  if (range?.from) return `From ${formatDate(range.from)}. Choose your last day.`;
+  if (range?.from) {
+    return `From ${formatDate(range.from)}. Choose your last day (at least ${MIN_RENTAL_DAYS} days in total).`;
+  }
   return "Choose your first day.";
 }
 
@@ -95,6 +97,8 @@ export default function RequestDates({ slug, range, onRangeChange, onContinue })
             onSelect={onRangeChange}
             resetOnSelect
             excludeDisabled
+            // These count nights, so they are one less than the number of days.
+            min={MIN_RENTAL_DAYS - 1}
             max={MAX_RENTAL_DAYS - 1}
             disabled={[{ before: today }, ...unavailable.days]}
             startMonth={today}
