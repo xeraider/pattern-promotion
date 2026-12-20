@@ -1,0 +1,83 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-modal-border);
+}
+
+.heading {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 23px;
+}
+
+.muted {
+  color: var(--color-modal-text-muted);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.copies {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--color-modal-border);
+  border-radius: 8px;
+  background: var(--color-admin-background);
+}
+
+.code {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.add {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 12px;
+}
+
+.add button {
+  grid-column: 1 / -1;
+}
+
+.error {
+  color: var(--color-error);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+@media (min-width: 768px) {
+  .add {
+    grid-template-columns: 1fr 1fr auto;
+  }
+
+  .add button {
+    grid-column: auto;
+  }
+}

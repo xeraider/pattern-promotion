@@ -1,0 +1,176 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-modal-border);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.heading {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 23px;
+}
+
+.muted {
+  color: var(--color-modal-text-muted);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 120px));
+  gap: 12px;
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  margin-bottom: 4px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--color-image-placeholder);
+}
+
+.photo img {
+  object-fit: cover;
+}
+
+.mainPhoto,
+.textButton {
+  display: block;
+  padding: 5px 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.textButton {
+  border: none;
+  background: none;
+  color: var(--color-modal-accent);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.file {
+  position: relative;
+  align-self: flex-start;
+}
+
+/* Invisible, but still there for keyboards. The label is the button people see. */
+.fileInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.fileButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-modal-border);
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.fileInput:disabled + .fileButton {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.sizes {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 13px;
+  text-align: left;
+}
+
+.sizes th {
+  font-weight: 600;
+}
+
+.sizes td {
+  padding: 4px 0 4px 6px;
+}
+
+.sizes thead th:not(:first-child) {
+  padding-left: 6px;
+}
+
+/* 16px text stops iPhones zooming in when a field is tapped. */
+.sizes input {
+  width: 100%;
+  height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--color-modal-border);
+  border-radius: 7px;
+  background: var(--color-admin-background);
+  color: inherit;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.checkbox input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-modal-accent);
+}
+
+.error {
+  color: var(--color-error);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.saved {
+  color: var(--color-status-green);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.textButton:focus-visible,
+.fileInput:focus-visible + .fileButton,
+.sizes input:focus-visible,
+.checkbox input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .sizes input {
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,55 @@
+/* The SVG is used as a stencil, so the icon takes the colour of the text around it. */
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  background: currentcolor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+
+.box {
+  mask-image: url("/images/icons/box.svg");
+}
+
+.calendar {
+  mask-image: url("/images/icons/calendar.svg");
+}
+
+.tick {
+  mask-image: url("/images/icons/tick.svg");
+}
+
+.clock {
+  mask-image: url("/images/icons/clock.svg");
+}
+
+.spark {
+  mask-image: url("/images/icons/spark.svg");
+}
+
+.plus {
+  mask-image: url("/images/icons/plus.svg");
+}
+
+.search {
+  mask-image: url("/images/icons/search.svg");
+}
+
+.chevronDown {
+  mask-image: url("/images/icons/chevron-down.svg");
+}
+
+.arrowRight {
+  mask-image: url("/images/icons/arrow-right.svg");
+}
+
+.chevronLeft {
+  mask-image: url("/images/icons/chevron-left.svg");
+}
+
+.chevronRight {
+  mask-image: url("/images/icons/chevron-right.svg");
+}

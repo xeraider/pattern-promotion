@@ -23,6 +23,15 @@
   --color-modal-surface: #f3f4f5;
   --color-modal-accent: #1468b7;
 
+  /* Admin dashboard */
+  --color-admin-background: #f7f8fa;
+  --color-status-green: #285c48;
+  --color-status-green-soft: #e5f2eb;
+  --color-status-amber: #80501a;
+  --color-status-amber-soft: #f9eedc;
+  --color-status-red-soft: #fbeae9;
+  --color-status-grey-soft: #eceef0;
+
   /* Fonts */
   --font-sans: var(--font-inter), system-ui, sans-serif;
 

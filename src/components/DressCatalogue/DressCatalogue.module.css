@@ -1,0 +1,7 @@
+/* Tall enough that the footer doesn't jump when the dresses appear. */
+.message {
+  min-height: 60vh;
+  padding: 48px var(--space-page);
+  color: var(--color-text-muted);
+  text-align: center;
+}

@@ -35,6 +35,12 @@
   font-size: 15px;
 }
 
+.unavailable {
+  color: var(--color-modal-text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
 .change {
   color: var(--color-modal-accent);
   font-size: 14px;

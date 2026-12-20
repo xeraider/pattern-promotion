@@ -1,53 +1,14 @@
 "use server";
 
 import { z } from "zod";
-import { dresses } from "@/data/dresses";
-import { MAX_RENTAL_DAYS, MIN_RENTAL_DAYS } from "@/data/rentalSettings";
+import { findRentableDress } from "@/lib/dresses";
 import { sendNewRequestAlert, sendRequestEmail } from "@/lib/email";
 import { isRateLimited } from "@/lib/rateLimit";
 import { areDatesFree, createRequest, markEmailSent } from "@/lib/requests";
-import { countDays, isDateString, todayInNewZealand } from "@/utils/dates";
 import { textValue } from "@/utils/formData";
+import { customerSchema, getDatesError } from "@/utils/requestSchema";
 
 const FIELDS = ["name", "email", "phone", "address", "message"];
-
-const detailsSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, "Enter your name.")
-    .max(100, "Use 100 characters or fewer."),
-  email: z
-    .string()
-    .trim()
-    .max(254, "Use 254 characters or fewer.")
-    .pipe(z.email("Enter a valid email address, like john@example.com.")),
-  phone: z
-    .string()
-    .trim()
-    .max(30, "Use 30 characters or fewer.")
-    .regex(/^\+?[\d\s()-]{6,}$/, "Enter a valid phone number."),
-  address: z
-    .string()
-    .trim()
-    .min(1, "Enter your delivery address.")
-    .max(500, "Use 500 characters or fewer."),
-  message: z.string().trim().max(2000, "Use 2000 characters or fewer."),
-});
-
-function getDatesError(from, to) {
-  if (!isDateString(from) || !isDateString(to) || from > to) {
-    return "Choose your first and last day again.";
-  }
-  if (from < todayInNewZealand()) return "Your first day has passed. Choose new dates.";
-  if (countDays(from, to) < MIN_RENTAL_DAYS) {
-    return `Choose at least ${MIN_RENTAL_DAYS} days.`;
-  }
-  if (countDays(from, to) > MAX_RENTAL_DAYS) {
-    return `Choose ${MAX_RENTAL_DAYS} days or fewer.`;
-  }
-  return null;
-}
 
 export async function sendRentalRequest(previousState, formData) {
   // People can't see this field, so only bots fill it in. Pretend it worked.
@@ -56,38 +17,34 @@ export async function sendRentalRequest(previousState, formData) {
   const values = Object.fromEntries(
     FIELDS.map((field) => [field, textValue(formData, field)]),
   );
+  const slug = textValue(formData, "slug");
+  const size = textValue(formData, "size");
   const from = textValue(formData, "from");
   const to = textValue(formData, "to");
-  // Sent back with every problem, so the form knows which dates an error was about.
-  const submitted = { values, from, to };
+  // Sent back with every problem, so the form knows which size and dates an error was
+  // about.
+  const submitted = { values, size, from, to };
 
-  const dress = dresses.find(({ slug }) => slug === textValue(formData, "slug"));
-  if (!dress) return { status: "failed", ...submitted };
-
-  const result = detailsSchema.safeParse(values);
+  const result = customerSchema.safeParse(values);
   const datesError = getDatesError(from, to);
   if (!result.success || datesError) {
     const errors = result.success ? {} : z.flattenError(result.error).fieldErrors;
     return { status: "invalid", errors, datesError, ...submitted };
   }
 
-  const request = {
-    dressSlug: dress.slug,
-    dressName: dress.name,
-    from,
-    to,
-    ...result.data,
-  };
-
   let id;
+  let request;
   try {
     if (await isRateLimited("request", { limit: 10, minutes: 60 })) {
       return { status: "limited", ...submitted };
     }
-    if (!(await areDatesFree(dress.slug, from, to))) {
+    const dress = await findRentableDress(slug, size);
+    if (!dress) return { status: "failed", ...submitted };
+    if (!(await areDatesFree(slug, size, from, to))) {
       const datesError = "Some of these dates have just been taken. Choose new dates.";
       return { status: "invalid", datesError, ...submitted };
     }
+    request = { dressSlug: slug, dressName: dress.name, size, from, to, ...result.data };
     id = await createRequest(request);
   } catch (error) {
     console.error("Rental request not saved:", error.message);

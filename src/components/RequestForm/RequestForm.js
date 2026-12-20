@@ -16,7 +16,7 @@ function focusOnAppear(element) {
   element?.focus();
 }
 
-export default function RequestForm({ dress, range, onChangeDates, onClose }) {
+export default function RequestForm({ dress, size, range, onChangeDates, onClose }) {
   const [state, formAction, pending] = useActionState(sendRentalRequest, { status: "idle" });
   const { status, errors = {}, values = {} } = state;
 
@@ -31,12 +31,14 @@ export default function RequestForm({ dress, range, onChangeDates, onClose }) {
 
   const from = toDateString(range.from);
   const to = toDateString(range.to);
-  // Hide an old error once the customer has picked different dates.
-  const datesError = state.from === from && state.to === to ? state.datesError : null;
+  // Hide an old error once the customer has picked another size or different dates.
+  const isSameRental = state.size === size && state.from === from && state.to === to;
+  const datesError = isSameRental ? state.datesError : null;
 
   return (
     <form action={formAction} className={styles.form}>
       <input type="hidden" name="slug" value={dress.slug} />
+      <input type="hidden" name="size" value={size} />
       <input type="hidden" name="from" value={from} />
       <input type="hidden" name="to" value={to} />
 
@@ -45,7 +47,9 @@ export default function RequestForm({ dress, range, onChangeDates, onClose }) {
       </h2>
 
       <div className={styles.summary}>
-        <p>{dress.name}</p>
+        <p>
+          {dress.name}, size {size}
+        </p>
         <p className={styles.dates}>
           <span>{formatDateRange(range.from, range.to)}</span>
           <button type="button" className={styles.change} onClick={onChangeDates}>

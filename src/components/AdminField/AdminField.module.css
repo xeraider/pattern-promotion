@@ -1,0 +1,67 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 23px;
+}
+
+.fields {
+  display: grid;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+/* 16px text stops iPhones zooming in when a field is tapped. */
+.control {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-modal-border);
+  border-radius: 7px;
+  background: var(--color-admin-background);
+  color: var(--color-modal-text);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  resize: vertical;
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.hint {
+  color: var(--color-modal-text-muted);
+  font-weight: 400;
+}
+
+.error {
+  color: var(--color-error);
+  font-weight: 400;
+}
+
+@media (min-width: 768px) {
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .control {
+    font-size: 14px;
+  }
+}

@@ -3,14 +3,14 @@
 import { useState } from "react";
 import PhotoCarousel from "@/components/PhotoCarousel/PhotoCarousel";
 import QuickView from "@/components/QuickView/QuickView";
-import { dressImageUrl } from "@/data/dresses";
+import { formatPrice } from "@/utils/money";
 import styles from "./DressCard.module.css";
 
 export default function DressCard({ dress, preload = false }) {
   const [isOpen, setIsOpen] = useState(false);
 
-  const photos = dress.photos.map((file, index) => ({
-    src: dressImageUrl(dress.slug, file),
+  const photos = dress.photos.map((src, index) => ({
+    src,
     alt: `${dress.name}, photo ${index + 1} of ${dress.photos.length}`,
   }));
 
@@ -34,7 +34,10 @@ export default function DressCard({ dress, preload = false }) {
             <div>
               <p className={styles.priceLabel}>Rent from</p>
               <p className={styles.price}>
-                [PRICE] <span className={styles.priceUnit}>/ [UNIT]</span>
+                {dress.dailyRate === null ? "[PRICE]" : formatPrice(dress.dailyRate)}{" "}
+                <span className={styles.priceUnit}>
+                  / {dress.dailyRate === null ? "[UNIT]" : "day"}
+                </span>
               </p>
             </div>
             <button type="button" aria-haspopup="dialog" className={styles.button}>

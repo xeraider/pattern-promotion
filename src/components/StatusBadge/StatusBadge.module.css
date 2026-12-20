@@ -1,0 +1,44 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.badge::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+  content: "";
+}
+
+.green {
+  background: var(--color-status-green-soft);
+  color: var(--color-status-green);
+}
+
+.amber {
+  background: var(--color-status-amber-soft);
+  color: var(--color-status-amber);
+}
+
+.blue {
+  background: var(--color-accent-soft);
+  color: var(--color-modal-accent);
+}
+
+.red {
+  background: var(--color-status-red-soft);
+  color: var(--color-error);
+}
+
+.grey {
+  background: var(--color-status-grey-soft);
+  color: var(--color-modal-text-muted);
+}
