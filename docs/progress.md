@@ -1,28 +1,21 @@
 # Progress
 
 ## Working on now
-- Admin stock and bookings are built and not committed yet. They were tested with a temporary
-  database and a fake email server, not the real ones. To start using them:
-  1. Delete the test documents in `requests` and `bookedDays` in Atlas
-  2. Run `node --env-file=.env.local scripts/seedStock.mjs`
-  3. In `/admin/stock`, add the copies you own and the daily rates. Until then, no dress can
-     be requested
-  4. Add a dress with photos from a phone, and look through each admin screen on a phone
+- Version 1 is built. Requests, emails, admin stock and bookings work with the real database and
+  emails, tested with one dress. The privacy and refund pages are not committed yet.
+- Next:
+  1. Add the rest of the dresses in `/admin/stock`, with copies and daily rates. Without them, a
+     dress can't be requested
+  2. Delete any test documents left in `requests` and `bookedDays` in Atlas
+  3. Fill in the placeholders listed below
+  4. Send a support message and a rental request, and check each confirmation and its "Back to
+     home" button. On a phone, check the tick is in view in the modal
   5. Decide whether to delete `src/components/AdminRequests/`. Nothing uses it now.
-     `src/data/dresses.js` is only used by the seed script, so it can go after step 2
-- Rental requests work with the real database and emails, and are merged. Still to do:
-  1. Accept a real request, then check the email arrives. With one copy of that size, its days
-     are disabled in the calendar
-  2. Try these by hand with the real database and emails:
-     - The calendar won't finish a one-day range
-     - A new request also emails us
-     - Cancelling an accepted request frees its days and emails the customer
-     - The sixth support message in an hour shows the limit message and keeps the text
-     - Send a support message and a rental request, and check each
-       confirmation and its "Back to home" button. On a phone, check the tick is in view
-       in the modal
-  3. Before going live, add every setting from `.env.local` to the host, and allow the host in Atlas
-  4. Check the host sets `x-forwarded-for` itself. The login, request and support limits rely on it
+     `src/data/dresses.js` is only used by the seed script, so it can go once seeding is done
+- Before going live:
+  1. Have someone qualified check the privacy and refund policies
+  2. Add every setting from `.env.local` to the host, and allow the host in Atlas
+  3. Check the host sets `x-forwarded-for` itself. The login, request and support limits rely on it
 
 ## Version 1 features
 - [x] Page shell: header, footer, navigation
@@ -38,12 +31,13 @@
   Before going live, add the three settings from `.env.local` to the host
 - [x] Terms page (`/terms`): all 16 sections are in, but the late return fee and
   website must be filled in before going live
+- [x] Privacy Policy (`/privacy`) and Cancellation and Refund Policy (`/refunds`), linked in the footer
 
 ## To decide
-- A Privacy Policy, needed before going live. The terms mention one, and we now store addresses
-  and phone numbers. It must also say how long we keep customer details.
-- A cancellation and refund policy. Section 9 of the terms says customers can see one before a
-  booking is completed, but we don't have one.
+- How to delete old requests. The Privacy Policy says declined ones are generally kept for up to
+  12 months, but nothing deletes them, so it must be done by hand in Atlas or automated.
+- What time a rental starts. The refund policy has a 72-hour limit but doesn't say what it's
+  counted from.
 
 ## Still placeholders (fill in by hand)
 - Prices: each dress shows `[PRICE] / [UNIT]` until it has a daily rate in `/admin/stock`.
@@ -95,7 +89,8 @@
 - The confirmation uses the site's blue on a white page, not Figma's purple and grey, to match
   the rest of the site.
 - The terms say "we" and "you", defined in the intro. Their section text is 14px throughout.
-
+- The terms, privacy and refund pages share `TermsContent`. Each one's text is in `src/data/`.
+- The footer links wrap on narrower desktop widths, because five don't fit on one row.
 - MongoDB Atlas M0 holds requests. It has no automatic backups.
 - Accepting a request gives it one copy of that size, free for the whole rental and the gap days,
   and blocks that copy's days. Pending requests don't block anything.
@@ -141,8 +136,11 @@
 - Rental requests: details form, saved in MongoDB, admin dashboard at `/admin`, and customer
   emails when a request is received, accepted or declined
 - Minimum rental length, an email to us for each new request, cancelling accepted requests in
-  `/admin`, and a support form rate limit. Not yet tested with the real database and emails
+  `/admin`, and a support form rate limit
 - Verified `patternpromotion.co.nz` in Resend, and tested the request and decline emails
 - Shortened the terms, keeping all 16 sections and their meaning
 - Admin dashboard from Figma with stock and bookings, and dresses moved to the database
 - Confirmation from Figma after sending a support message or a rental request
+- Tested with the real database and emails: accepting and cancelling requests, days disabled in the
+  calendar, the one-day range, the support limit, and the admin screens on a phone
+- Privacy and refund policy pages, with footer links

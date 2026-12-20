@@ -1,12 +1,19 @@
-import { termsIntro, termsSections } from "@/data/terms";
 import styles from "./TermsContent.module.css";
 
 function TermsBlock({ block }) {
   if (Array.isArray(block)) {
     return (
       <ul className={styles.list}>
-        {block.map((point) => (
-          <li key={point}>{point}</li>
+        {block.map((point, index) => (
+          <li key={index}>
+            {typeof point === "object" ? (
+              <>
+                <strong>{point.strong}</strong> {point.text}
+              </>
+            ) : (
+              point
+            )}
+          </li>
         ))}
       </ul>
     );
@@ -23,18 +30,19 @@ function TermsBlock({ block }) {
   return <p>{block}</p>;
 }
 
-export default function TermsContent() {
+// Used by the terms, privacy and refund pages.
+export default function TermsContent({ title, intro, sections }) {
   return (
     <article className={styles.terms}>
       <header className={styles.intro}>
         <p className={styles.label}>Pattern Promotion</p>
-        <h1 className={styles.title}>Terms &amp; Conditions</h1>
-        {termsIntro.map((paragraph) => (
+        <h1 className={styles.title}>{title}</h1>
+        {intro.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
       </header>
 
-      {termsSections.map((section, index) => (
+      {sections.map((section, index) => (
         <section key={section.title} className={styles.section}>
           <h2 className={styles.heading}>
             {index + 1}. {section.title}
