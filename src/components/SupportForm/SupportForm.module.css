@@ -68,11 +68,6 @@
   opacity: 0.5;
 }
 
-.status {
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
 .error {
   color: var(--color-error);
 }
@@ -81,15 +76,6 @@
 .honeypot {
   position: absolute;
   left: -9999px;
-}
-
-.thanks {
-  text-align: center;
-}
-
-/* The thank-you heading is focused by code, not by the user. */
-.title:focus {
-  outline: none;
 }
 
 .control:focus-visible,

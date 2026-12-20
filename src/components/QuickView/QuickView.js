@@ -170,6 +170,7 @@ export default function QuickView({ dress, photos, onClose }) {
                 dress={dress}
                 range={requestedRange}
                 onChangeDates={() => setIsRequesting(false)}
+                onClose={() => dialogRef.current.close()}
               />
             </Activity>
           )}

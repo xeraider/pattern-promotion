@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useLayoutEffect } from "react";
+import ThanksMessage from "@/components/ThanksMessage/ThanksMessage";
 import { sendSupportMessage } from "./sendSupportMessage";
 import styles from "./SupportForm.module.css";
 
@@ -15,11 +16,6 @@ const problems = {
 function submitOrReset(previousState, formData) {
   if (formData === null) return initialState;
   return sendSupportMessage(previousState, formData);
-}
-
-// Outside the component so it only runs when the heading first appears.
-function focusOnAppear(element) {
-  element?.focus();
 }
 
 export default function SupportForm() {
@@ -38,14 +34,10 @@ export default function SupportForm() {
 
   if (status === "success") {
     return (
-      <section className={`${styles.form} ${styles.thanks}`}>
-        <h1 ref={focusOnAppear} tabIndex={-1} className={styles.title}>
-          Thanks for your message
-        </h1>
-        <p className={styles.status}>
-          We&apos;ve received it and will reply by email.
-        </p>
-      </section>
+      <ThanksMessage title="Thanks for reaching out!">
+        We&apos;ve received your message and will reply to the email address you
+        provided.
+      </ThanksMessage>
     );
   }
 
