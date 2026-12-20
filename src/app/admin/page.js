@@ -1,18 +1,6 @@
-import { Suspense } from "react";
-import AdminRequests from "@/components/AdminRequests/AdminRequests";
-import styles from "./page.module.css";
+import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "Requests | Pattern Promotion",
-  robots: { index: false, follow: false },
-};
-
+// The emails about new requests link here.
 export default function AdminPage() {
-  return (
-    <main className={styles.main}>
-      <Suspense fallback={<p>Loading requests…</p>}>
-        <AdminRequests />
-      </Suspense>
-    </main>
-  );
+  redirect("/admin/bookings");
 }

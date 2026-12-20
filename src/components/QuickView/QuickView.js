@@ -4,18 +4,13 @@ import { Activity, useId, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import RequestDates from "@/components/RequestDates/RequestDates";
 import RequestForm from "@/components/RequestForm/RequestForm";
+import SizePicker from "@/components/SizePicker/SizePicker";
+import { MEASUREMENTS } from "@/data/dressOptions";
 import styles from "./QuickView.module.css";
 
-const MEASUREMENTS = [
-  { key: "chest", label: "Chest" },
-  { key: "waist", label: "Waist" },
-  { key: "length", label: "Length" },
-];
-
 // Details that aren't known yet are null in the data and left out.
-function getSpecs({ sizes, colour, material, fit, stretch }) {
+function getSpecs({ colour, material, fit, stretch }) {
   return [
-    { label: "Made in sizes", value: sizes.join(", ") },
     { label: "Colour", value: colour },
     { label: "Material", value: material },
     { label: "Fit", value: fit },
@@ -28,6 +23,7 @@ export default function QuickView({ dress, photos, onClose }) {
   const dialogRef = useRef(null);
   const titleId = useId();
   const [photoIndex, setPhotoIndex] = useState(0);
+  const [size, setSize] = useState(dress.sizes.length === 1 ? dress.sizes[0] : null);
   const [range, setRange] = useState();
   // Kept separate from `range`, which is incomplete while new dates are being picked.
   const [requestedRange, setRequestedRange] = useState();
@@ -36,7 +32,7 @@ export default function QuickView({ dress, photos, onClose }) {
 
   // Not every dress has a waist measurement, so only show columns that have values.
   const columns = MEASUREMENTS.filter(({ key }) =>
-    dress.sizes.some((size) => dress.measurements[size][key] !== undefined),
+    dress.sizes.some((size) => dress.measurements[size]?.[key] !== undefined),
   );
 
   // Next.js hides the page instead of removing it when you navigate away.
@@ -60,6 +56,12 @@ export default function QuickView({ dress, photos, onClose }) {
 
   function stepPhoto(step) {
     setPhotoIndex((photoIndex + step + photos.length) % photos.length);
+  }
+
+  // Each size has its own free days, so the dates have to be chosen again.
+  function handleSizeChange(newSize) {
+    setSize(newSize);
+    setRange(undefined);
   }
 
   function handleContinue() {
@@ -131,43 +133,60 @@ export default function QuickView({ dress, photos, onClose }) {
                 ))}
               </dl>
 
-              <table className={styles.measurements}>
-                <caption>Measurements (inches)</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Size</th>
-                    {columns.map((column) => (
-                      <th key={column.key} scope="col">
-                        {column.label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {dress.sizes.map((size) => (
-                    <tr key={size}>
-                      <th scope="row">{size}</th>
+              {columns.length > 0 && (
+                <table className={styles.measurements}>
+                  <caption>Measurements (inches)</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Size</th>
                       {columns.map((column) => (
-                        <td key={column.key}>{dress.measurements[size][column.key] ?? "–"}</td>
+                        <th key={column.key} scope="col">
+                          {column.label}
+                        </th>
                       ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {dress.sizes.map((size) => (
+                      <tr key={size}>
+                        <th scope="row">{size}</th>
+                        {columns.map((column) => (
+                          <td key={column.key}>{dress.measurements[size]?.[column.key] ?? "–"}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </div>
 
-            <RequestDates
-              slug={dress.slug}
-              range={range}
-              onRangeChange={setRange}
-              onContinue={handleContinue}
-            />
+            {dress.sizes.length === 0 ? (
+              <p className={styles.unavailable}>This dress can&apos;t be requested yet.</p>
+            ) : (
+              <div className={styles.request}>
+                <SizePicker
+                  name={`${titleId}-size`}
+                  sizes={dress.sizes}
+                  value={size}
+                  onChange={handleSizeChange}
+                />
+                <RequestDates
+                  key={size}
+                  dress={dress}
+                  size={size}
+                  range={range}
+                  onRangeChange={setRange}
+                  onContinue={handleContinue}
+                />
+              </div>
+            )}
           </Activity>
 
           {requestedRange && (
             <Activity mode={isRequesting ? "visible" : "hidden"}>
               <RequestForm
                 dress={dress}
+                size={size}
                 range={requestedRange}
                 onChangeDates={() => setIsRequesting(false)}
                 onClose={() => dialogRef.current.close()}

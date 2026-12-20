@@ -1,12 +1,16 @@
-import DressGrid from "@/components/DressGrid/DressGrid";
-import { dresses } from "@/data/dresses";
+import { Suspense } from "react";
+import DressCatalogue, {
+  DressCatalogueLoading,
+} from "@/components/DressCatalogue/DressCatalogue";
 import styles from "./page.module.css";
 
 export default function Home() {
   return (
     <main className={styles.main}>
       <h1 className={styles.heading}>Dresses to rent</h1>
-      <DressGrid dresses={dresses} />
+      <Suspense fallback={<DressCatalogueLoading />}>
+        <DressCatalogue />
+      </Suspense>
     </main>
   );
 }

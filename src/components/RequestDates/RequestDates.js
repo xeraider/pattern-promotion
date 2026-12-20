@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { DayPicker } from "react-day-picker";
 import { MAX_RENTAL_DAYS, MIN_RENTAL_DAYS } from "@/data/rentalSettings";
-import { formatDate, formatDateRange, fromDateString } from "@/utils/dates";
+import { formatDate, formatDateRange, fromDateString, toDateString } from "@/utils/dates";
+import { formatPrice } from "@/utils/money";
 import styles from "./RequestDates.module.css";
 
 const calendarClassNames = {
@@ -26,7 +27,10 @@ const calendarClassNames = {
   range_end: styles.rangeEnd,
 };
 
-function getStatus(range, isComplete) {
+function getStatus(range, isComplete, isFree) {
+  if (isComplete && !isFree) {
+    return "No single dress is free for all of these days. Choose fewer or different days.";
+  }
   if (isComplete) return formatDateRange(range.from, range.to);
   if (range?.from) {
     return `From ${formatDate(range.from)}. Choose your last day (at least ${MIN_RENTAL_DAYS} days in total).`;
@@ -34,36 +38,73 @@ function getStatus(range, isComplete) {
   return "Choose your first day.";
 }
 
+// Each copy of the dress has its own taken days, so a day is only taken when every copy is.
+function daysTakenInEvery(copies) {
+  const [first = [], ...others] = copies;
+  return first.filter((day) => others.every((days) => days.includes(day)));
+}
+
+// One copy has to be free for the whole rental.
+function isRangeFree(range, copies) {
+  const from = toDateString(range.from);
+  const to = toDateString(range.to);
+  return copies.some((days) => !days.some((day) => day >= from && day <= to));
+}
+
 // Loads again each time the calendar is shown, so the days stay up to date.
-function useUnavailableDays(slug) {
-  const [result, setResult] = useState({ status: "loading", days: [] });
+function useUnavailableDays(slug, size) {
+  const [result, setResult] = useState({ status: "loading", copies: [] });
 
   useEffect(() => {
+    if (!size) return;
     const controller = new AbortController();
 
     async function load() {
       try {
-        const response = await fetch(`/api/availability/${slug}`, { signal: controller.signal });
+        const response = await fetch(`/api/availability/${slug}?size=${size}`, {
+          signal: controller.signal,
+        });
         if (!response.ok) throw new Error("Availability not loaded");
-        const { days } = await response.json();
-        setResult({ status: "ready", days: days.map(fromDateString) });
+        const { copies } = await response.json();
+        setResult({ status: "ready", copies });
       } catch {
-        if (!controller.signal.aborted) setResult({ status: "failed", days: [] });
+        if (!controller.signal.aborted) setResult({ status: "failed", copies: [] });
       }
     }
 
     load();
     return () => controller.abort();
-  }, [slug]);
+  }, [slug, size]);
 
   return result;
 }
 
-export default function RequestDates({ slug, range, onRangeChange, onContinue }) {
+// Give this a `key` of the size, so it starts again when the size changes.
+export default function RequestDates({ dress, size, range, onRangeChange, onContinue }) {
   const [today] = useState(() => new Date());
   const [isOpen, setIsOpen] = useState(false);
-  const unavailable = useUnavailableDays(slug);
+  const { status, copies } = useUnavailableDays(dress.slug, size);
   const isComplete = Boolean(range?.from && range?.to);
+  // If the days couldn't be loaded, the server still checks the request.
+  const isFree = !isComplete || status !== "ready" || isRangeFree(range, copies);
+  const price =
+    dress.dailyRate === null ? "[PRICE] / [UNIT]" : `${formatPrice(dress.dailyRate)} / day`;
+
+  if (!size) {
+    return (
+      <div className={styles.request}>
+        <button type="button" disabled className={styles.primary}>
+          <span>Choose a size</span>
+          <span className={styles.price}>{price}</span>
+        </button>
+      </div>
+    );
+  }
+
+  // Every copy of this size is being cleaned or repaired.
+  if (status === "ready" && copies.length === 0) {
+    return <p className={styles.unavailable}>Size {size} isn&apos;t available at the moment.</p>;
+  }
 
   return (
     <div className={styles.request}>
@@ -77,7 +118,7 @@ export default function RequestDates({ slug, range, onRangeChange, onContinue })
           ) : (
             <>
               <span>Request dates</span>
-              <span className={styles.price}>[PRICE] / [UNIT]</span>
+              <span className={styles.price}>{price}</span>
             </>
           )}
         </Popover.Trigger>
@@ -100,7 +141,7 @@ export default function RequestDates({ slug, range, onRangeChange, onContinue })
             // These count nights, so they are one less than the number of days.
             min={MIN_RENTAL_DAYS - 1}
             max={MAX_RENTAL_DAYS - 1}
-            disabled={[{ before: today }, ...unavailable.days]}
+            disabled={[{ before: today }, ...daysTakenInEvery(copies).map(fromDateString)]}
             startMonth={today}
             defaultMonth={range?.from ?? today}
             weekStartsOn={1}
@@ -109,12 +150,12 @@ export default function RequestDates({ slug, range, onRangeChange, onContinue })
           />
 
           <p className={styles.status} aria-live="polite">
-            {getStatus(range, isComplete)}
+            {getStatus(range, isComplete, isFree)}
           </p>
-          {unavailable.status === "loading" && (
+          {status === "loading" && (
             <p className={styles.note}>Checking which dates are taken…</p>
           )}
-          {unavailable.status === "failed" && (
+          {status === "failed" && (
             <p className={styles.note}>
               We couldn&apos;t check which dates are taken. You can still send a request.
             </p>
@@ -130,17 +171,17 @@ export default function RequestDates({ slug, range, onRangeChange, onContinue })
             >
               Clear
             </button>
-            <Popover.Close className={styles.done} disabled={!isComplete}>
+            <Popover.Close className={styles.done} disabled={!isComplete || !isFree}>
               Done
             </Popover.Close>
           </div>
         </Popover.Content>
       </Popover.Root>
 
-      {isComplete && (
+      {isComplete && isFree && (
         <button type="button" className={styles.primary} onClick={onContinue}>
           <span>Continue</span>
-          <span className={styles.price}>[PRICE] / [UNIT]</span>
+          <span className={styles.price}>{price}</span>
         </button>
       )}
     </div>

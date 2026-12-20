@@ -1,16 +1,18 @@
-import { dresses } from "@/data/dresses";
+import { findRentableDress } from "@/lib/dresses";
 import { getUnavailableDays } from "@/lib/requests";
 
+// The taken days for each copy of one size, as /api/availability/<slug>?size=M.
 // Public, so it only returns days and never anything about the customer.
 export async function GET(request, { params }) {
   const { slug } = await params;
-  if (!dresses.some((dress) => dress.slug === slug)) {
-    return Response.json({ error: "Dress not found" }, { status: 404 });
-  }
+  const size = new URL(request.url).searchParams.get("size") ?? "";
 
   try {
-    const days = await getUnavailableDays(slug);
-    return Response.json({ days }, { headers: { "Cache-Control": "no-store" } });
+    if (!(await findRentableDress(slug, size))) {
+      return Response.json({ error: "Dress not found" }, { status: 404 });
+    }
+    const copies = await getUnavailableDays(slug, size);
+    return Response.json({ copies }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Availability not loaded:", error.message);
     return Response.json({ error: "Availability not loaded" }, { status: 500 });

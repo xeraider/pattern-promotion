@@ -1,14 +1,24 @@
 # Progress
 
 ## Working on now
+- Admin stock and bookings are built and not committed yet. They were tested with a temporary
+  database and a fake email server, not the real ones. To start using them:
+  1. Delete the test documents in `requests` and `bookedDays` in Atlas
+  2. Run `node --env-file=.env.local scripts/seedStock.mjs`
+  3. In `/admin/stock`, add the copies you own and the daily rates. Until then, no dress can
+     be requested
+  4. Add a dress with photos from a phone, and look through each admin screen on a phone
+  5. Decide whether to delete `src/components/AdminRequests/`. Nothing uses it now.
+     `src/data/dresses.js` is only used by the seed script, so it can go after step 2
 - Rental requests work with the real database and emails, and are merged. Still to do:
-  1. Accept a real request, then check the email arrives and its days are disabled in the calendar
-  2. Test the newest changes, which pass lint and build but aren't tried by hand:
+  1. Accept a real request, then check the email arrives. With one copy of that size, its days
+     are disabled in the calendar
+  2. Try these by hand with the real database and emails:
      - The calendar won't finish a one-day range
      - A new request also emails us
      - Cancelling an accepted request frees its days and emails the customer
      - The sixth support message in an hour shows the limit message and keeps the text
-     - Not committed yet: send a support message and a rental request, and check each
+     - Send a support message and a rental request, and check each
        confirmation and its "Back to home" button. On a phone, check the tick is in view
        in the modal
   3. Before going live, add every setting from `.env.local` to the host, and allow the host in Atlas
@@ -21,6 +31,8 @@
 - [x] Request dates: calendar, details form, and an email saying it was received
 - [x] Availability: days taken by accepted requests are disabled in the calendar
 - [x] Admin dashboard (`/admin`): accept, decline or cancel requests, which emails the customer
+- [x] Admin stock: copies of each size, In care, adding and editing dresses, photo uploads
+- [x] Admin bookings: search, filters, adding a booking yourself, marking a dress returned
 - [x] About page (`/about`): location banner, contact details, map
 - [x] Support page (`/support`): the form emails the inbox, and Reply goes to the customer.
   Before going live, add the three settings from `.env.local` to the host
@@ -34,9 +46,8 @@
   booking is completed, but we don't have one.
 
 ## Still placeholders (fill in by hand)
-- `sizes` in `src/data/dresses.js`: list only the size we own. Customers aren't asked for a size.
-- Prices: cards, the modal and the calendar button show `[PRICE] / [UNIT]`. Need real prices and whether it's per day.
-- V-Neck Bodycon Dress - Black in `src/data/dresses.js`: material, fit and stretch.
+- Prices: each dress shows `[PRICE] / [UNIT]` until it has a daily rate in `/admin/stock`.
+- V-Neck Bodycon Dress - Black in `/admin/stock`: material, fit and stretch.
   The modal hides them until they're filled in.
 - Social links in `src/data/siteLinks.js`: `[INSTAGRAM_URL]`, `[WHATSAPP_URL]`.
 - About page in `src/components/AboutInfo/AboutInfo.js`: `[PHONE]` and `[EMAIL]`.
@@ -53,8 +64,7 @@
   page, not a separate dress page.
 - The modal is a native `<dialog>`. It closes itself when you change page, because
   `cacheComponents` would otherwise keep it open.
-- The modal lists only the sizes a dress is made in, labelled "Made in sizes" because
-  the data doesn't say what is in stock.
+- The modal only offers sizes we own a copy of, and customers choose one before the dates.
 - The modal goes side by side at 880px, not 768px, because it is 832px wide.
 - The calendar uses the libraries behind shadcn/ui (React DayPicker and Radix Popover)
   with CSS Modules, because shadcn/ui itself needs Tailwind.
@@ -87,7 +97,14 @@
 - The terms say "we" and "you", defined in the intro. Their section text is 14px throughout.
 
 - MongoDB Atlas M0 holds requests. It has no automatic backups.
-- There is one of each dress, so an accepted request blocks the whole dress. Pending ones don't.
+- Accepting a request gives it one copy of that size, free for the whole rental and the gap days,
+  and blocks that copy's days. Pending requests don't block anything.
+- A copy is on rent from its first day until it's marked returned. An overdue copy is flagged in
+  admin, but its later dates aren't blocked.
+- A copy in care isn't given to new rentals until care is ended. Rentals it already has stay.
+- Dresses are hidden and copies are retired, never deleted, so old bookings still make sense.
+- Uploaded photos are stored in MongoDB, shrunk to under 900 KB. The free plan holds 512 MB.
+- Admin uses Figma's layout in the site's blue, and says "Accepted" instead of "Confirmed".
 - Requests are for 2 to 7 days (`MIN_RENTAL_DAYS` and `MAX_RENTAL_DAYS`).
 - An accepted request can be cancelled only before its first day. After that the customer may
   have the dress, so its days stay taken.
@@ -104,8 +121,8 @@
 - Project created with Next.js
 - Home page from the Figma design: Header (logo, nav with burger menu on phones),
   dress grid of cards, Footer (name, tagline, links, social icons)
-- Dress cards read `src/data/dresses.js`; photos come from
-  `public/images/products/<slug>/` via `dressImageUrl()`
+- Dress cards show the dresses in the database. The first 10 keep their photos in
+  `public/images/products/<slug>/`
 - Photo carousel on each card showing all of that dress's photos
 - 20px gap between the header, dress grid and footer
 - Logo and icons downloaded from Figma into `public/images/`
@@ -127,4 +144,5 @@
   `/admin`, and a support form rate limit. Not yet tested with the real database and emails
 - Verified `patternpromotion.co.nz` in Resend, and tested the request and decline emails
 - Shortened the terms, keeping all 16 sections and their meaning
+- Admin dashboard from Figma with stock and bookings, and dresses moved to the database
 - Confirmation from Figma after sending a support message or a rental request

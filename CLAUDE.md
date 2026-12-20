@@ -13,6 +13,7 @@ npm run dev       # dev server, http://localhost:3000
 npm run build     # production build to .next/ (gitignored)
 npm run start     # serve the production build
 npm run lint      # ESLint (config: eslint.config.mjs)
+node --env-file=.env.local scripts/seedStock.mjs   # copies src/data/dresses.js into MongoDB
 ```
 
 There is no test runner configured.
@@ -30,29 +31,30 @@ There is no test runner configured.
 - Date picker: `react-day-picker` inside a `@radix-ui/react-popover`, styled with CSS Modules. Don't use the popover's `Portal` inside a `<dialog>`: the content can't be clicked.
 - Support form: a Server Action (`sendSupportMessage.js`, beside `SupportForm.js`) validates with `zod` and emails through `resend`. It needs `RESEND_API_KEY`, `SUPPORT_EMAIL_TO` and `SUPPORT_EMAIL_FROM` in `.env.local`, and on the host when deployed.
 - Database: MongoDB Atlas M0 through the official `mongodb` driver. Needs `MONGODB_URI`.
+- Stock: dresses, copies and uploaded photos are in MongoDB (`src/lib/dresses.js`, `src/lib/photos.js`). The public list is cached, so call `updateTag("dresses")` in any action that changes it.
 - Rental requests: `sendRentalRequest.js` (beside `RequestForm.js`) saves a request and emails the customer. It uses the same Resend settings as the support form.
 - Admin: `/admin` has one password and a signed cookie. Needs `ADMIN_PASSWORD_HASH` and `SESSION_SECRET`, made by `node scripts/hashPassword.mjs`.
 
 ## Structure
-
-`src/hooks/` doesn't exist yet. Create it when it's first needed.
 
 ```
 src/
   app/                    routes only, one folder per page
     layout.js             root layout, fonts and page metadata
     page.js               home page
-    admin/                private dashboard and its login page
-    api/availability/     taken days for one dress, read by the calendar
+    admin/                private dashboard: stock/, bookings/ and login/
+    api/availability/     taken days for one dress and size, read by the calendar
+    api/photos/           dress photos uploaded in admin
     globals.css           colours, fonts and spacing as CSS variables, base styles
   components/<Name>/      <Name>.js + <Name>.module.css, plus its Server Action if it has one
   hooks/                  useSomething.js, reusable React logic
-  lib/                    server-only code: database, requests, admin session, rate limits, emails
+  lib/                    server-only code: database, dresses, photos, requests, admin session, rate limits, emails
   utils/                  plain functions with no React, e.g. dates
-  data/                   dress details, rental settings, site links, location
-public/images/products/<slug>/    photos, one folder per dress
-public/images/            logo.svg, logo-mark.svg (phones), icons/ (menu, social, map pin)
+  data/                   sizes, rental settings, site links, location, dresses to seed
+public/images/products/<slug>/    photos of the first 10 dresses
+public/images/            logo.svg, logo-mark.svg (phones), icons/ (menu, social, map pin, admin)
 scripts/hashPassword.mjs  makes the admin login settings
+scripts/seedStock.mjs     adds the first 10 dresses to the database
 docs/progress.md          what's done, what's next, decisions
 ```
 
@@ -68,7 +70,7 @@ docs/progress.md          what's done, what's next, decisions
 ## Dresses and photos
 
 - Each dress has a `slug` (kebab-case, for folders and URLs) and a `name` (display name). Never derive display text from the slug.
-- Reference photos by URL: `/images/products/<slug>/<file>`.
+- Dresses are added and edited in `/admin/stock`, not in code. A dress stores its photos as full URLs: `/images/products/<slug>/<file>`, or `/api/photos/<id>` for uploads.
 
 ## Who does what
 
@@ -90,7 +92,7 @@ I write this project myself. You do only the parts I ask you to do.
 - Customers see availability and request dates. A request is not a confirmed booking: I confirm it by hand, and payment happens outside the site.
 - Wording must say "request", never "booked" or "confirmed", until I confirm.
 - Two confirmed rentals of the same physical dress must never overlap. Check this on the server, not only in the browser.
-- There is one physical copy of each dress. `bookedDays` has one document per dress and day, and its unique `_id` is what prevents overlaps. Only change it inside the transaction in `src/lib/requests.js`.
+- Each physical dress is one document in `copies`, with a size. `bookedDays` has one document per copy and day, and its unique `_id` (`<copyId>:<day>`) is what prevents overlaps. Only change it inside the transactions in `src/lib/requests.js`.
 - Call `requireAdmin()` in every admin action and every read of customer data.
 
 ## Site rules

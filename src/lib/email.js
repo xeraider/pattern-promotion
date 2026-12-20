@@ -45,9 +45,9 @@ async function sendEmail(createMessage) {
   if (error) throw new Error(`${error.name}: ${error.message}`);
 }
 
-function describeRental({ dressName, from, to }) {
+function describeRental({ dressName, size, from, to }) {
   const dates = formatDateRange(fromDateString(from), fromDateString(to));
-  return `Dress: ${dressName}\nDates: ${dates}`;
+  return `Dress: ${dressName}\nSize: ${size}\nDates: ${dates}`;
 }
 
 // `type` is "received", "accepted", "declined" or "cancelled".
