@@ -1,0 +1,94 @@
+.thanks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  margin: auto 0;
+  text-align: center;
+}
+
+.card {
+  max-width: 552px;
+  margin: 56px auto;
+  padding: 32px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-background);
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 30px;
+  letter-spacing: -0.025em;
+}
+
+/* The heading is focused by code, not by the user. */
+.title:focus {
+  outline: none;
+}
+
+.text {
+  color: var(--color-text-muted);
+  font-size: 15px;
+  line-height: 23px;
+}
+
+.home {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 46px;
+  border: none;
+  border-radius: var(--radius-button);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.home:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Only the card gets bigger. The modal's column stays narrow at every width. */
+@media (min-width: 768px) {
+  .card {
+    margin: 68px auto;
+    padding: 48px;
+  }
+
+  .card .title {
+    font-size: 34px;
+    line-height: 42px;
+  }
+
+  .card .text {
+    font-size: 16px;
+    line-height: 25px;
+  }
+
+  .card .home {
+    width: 176px;
+  }
+}

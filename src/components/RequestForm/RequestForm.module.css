@@ -11,7 +11,7 @@
   line-height: 1.2;
 }
 
-/* The headings are focused by code, not by the user. */
+/* The heading is focused by code, not by the user. */
 .title:focus {
   outline: none;
 }
@@ -98,14 +98,6 @@
 .honeypot {
   position: absolute;
   left: -9999px;
-}
-
-.thanks {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: auto 0;
-  text-align: center;
 }
 
 .change:focus-visible,

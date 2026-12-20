@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import ThanksMessage from "@/components/ThanksMessage/ThanksMessage";
 import { formatDateRange, toDateString } from "@/utils/dates";
 import { sendRentalRequest } from "./sendRentalRequest";
 import styles from "./RequestForm.module.css";
@@ -15,20 +16,16 @@ function focusOnAppear(element) {
   element?.focus();
 }
 
-export default function RequestForm({ dress, range, onChangeDates }) {
+export default function RequestForm({ dress, range, onChangeDates, onClose }) {
   const [state, formAction, pending] = useActionState(sendRentalRequest, { status: "idle" });
   const { status, errors = {}, values = {} } = state;
 
   if (status === "success") {
     return (
-      <div className={styles.thanks}>
-        <h2 ref={focusOnAppear} tabIndex={-1} className={styles.title}>
-          Thanks for your request
-        </h2>
-        <p className={styles.muted}>
-          Your dates aren&apos;t confirmed yet. We&apos;ll email you when we&apos;ve decided.
-        </p>
-      </div>
+      <ThanksMessage title="Thanks for your request!" onClose={onClose}>
+        We&apos;ve received your request and will reply to the email address you provided. Your
+        dates aren&apos;t confirmed yet.
+      </ThanksMessage>
     );
   }
 

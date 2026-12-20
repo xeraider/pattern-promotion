@@ -3,11 +3,14 @@
 ## Working on now
 - Rental requests work with the real database and emails, and are merged. Still to do:
   1. Accept a real request, then check the email arrives and its days are disabled in the calendar
-  2. Test the newest changes, which pass lint and build but aren't committed or tried by hand:
+  2. Test the newest changes, which pass lint and build but aren't tried by hand:
      - The calendar won't finish a one-day range
      - A new request also emails us
      - Cancelling an accepted request frees its days and emails the customer
      - The sixth support message in an hour shows the limit message and keeps the text
+     - Not committed yet: send a support message and a rental request, and check each
+       confirmation and its "Back to home" button. On a phone, check the tick is in view
+       in the modal
   3. Before going live, add every setting from `.env.local` to the host, and allow the host in Atlas
   4. Check the host sets `x-forwarded-for` itself. The login, request and support limits rely on it
 
@@ -21,18 +24,14 @@
 - [x] About page (`/about`): location banner, contact details, map
 - [x] Support page (`/support`): the form emails the inbox, and Reply goes to the customer.
   Before going live, add the three settings from `.env.local` to the host
-- [x] Terms page (`/terms`): all 16 sections are in, but the late return fee, business
-  email and website must be filled in before going live
+- [x] Terms page (`/terms`): all 16 sections are in, but the late return fee and
+  website must be filled in before going live
 
 ## To decide
-- Where to host the site. The domain still points to Rocketspark.
-  - Vercel's free plan doesn't allow commercial use, so it would need Pro. Its docs say it
-    sets `x-forwarded-for` itself.
-  - Netlify's free plan allows commercial use. Check that it supports `cacheComponents` and
-    sets that header.
 - A Privacy Policy, needed before going live. The terms mention one, and we now store addresses
   and phone numbers. It must also say how long we keep customer details.
-- Whether to restyle the support form's thank-you message to match Figma's "Response" screen.
+- A cancellation and refund policy. Section 9 of the terms says customers can see one before a
+  booking is completed, but we don't have one.
 
 ## Still placeholders (fill in by hand)
 - `sizes` in `src/data/dresses.js`: list only the size we own. Customers aren't asked for a size.
@@ -42,7 +41,7 @@
 - Social links in `src/data/siteLinks.js`: `[INSTAGRAM_URL]`, `[WHATSAPP_URL]`.
 - About page in `src/components/AboutInfo/AboutInfo.js`: `[PHONE]` and `[EMAIL]`.
 - Terms in `src/data/terms.js`: late return fee and how often it's charged (section 7),
-  business email and website (section 16).
+  website (section 16).
 
 ## Decisions (and why)
 - Customers request dates and I confirm by hand. No online payment for now.
@@ -81,6 +80,11 @@
   but the bot still sees the thank-you message.
 - The thank-you message clears when you leave the page, because `cacheComponents` would
   otherwise keep it. Unsent drafts are kept.
+- Both forms show their confirmation with `ThanksMessage`. On the Support page it's a card. In
+  the modal it has no border, and "Back to home" closes the modal.
+- The confirmation uses the site's blue on a white page, not Figma's purple and grey, to match
+  the rest of the site.
+- The terms say "we" and "you", defined in the intro. Their section text is 14px throughout.
 
 - MongoDB Atlas M0 holds requests. It has no automatic backups.
 - There is one of each dress, so an accepted request blocks the whole dress. Pending ones don't.
@@ -122,3 +126,5 @@
 - Minimum rental length, an email to us for each new request, cancelling accepted requests in
   `/admin`, and a support form rate limit. Not yet tested with the real database and emails
 - Verified `patternpromotion.co.nz` in Resend, and tested the request and decline emails
+- Shortened the terms, keeping all 16 sections and their meaning
+- Confirmation from Figma after sending a support message or a rental request
