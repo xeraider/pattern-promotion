@@ -11,6 +11,8 @@ export const footerLinks = [
   { href: "/about", label: "About" },
   { href: "/support", label: "Support" },
   { href: "/terms", label: "Terms & Conditions" },
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/refunds", label: "Refund Policy" },
 ];
 
 export const socialLinks = [

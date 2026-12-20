@@ -1,0 +1,12 @@
+.main {
+  flex: 1;
+  padding: 40px var(--space-page);
+  background: var(--color-background);
+}
+
+@media (min-width: 768px) {
+  .main {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+}
