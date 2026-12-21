@@ -34,6 +34,7 @@ There is no test runner configured.
 - Stock: dresses, copies and uploaded photos are in MongoDB (`src/lib/dresses.js`, `src/lib/photos.js`). The public list is cached, so call `updateTag("dresses")` in any action that changes it.
 - Rental requests: `sendRentalRequest.js` (beside `RequestForm.js`) saves a request and emails the customer. It uses the same Resend settings as the support form.
 - Admin: `/admin` has one password and a signed cookie. Needs `ADMIN_PASSWORD_HASH` and `SESSION_SECRET`, made by `node scripts/hashPassword.mjs`.
+- Hosting: Render web service (`render.yaml`), Node 24. Every setting above must also be added in the Render dashboard, and Atlas Network Access must allow Render's outbound IPs.
 
 ## Structure
 
@@ -56,6 +57,7 @@ public/images/            logo.svg, logo-mark.svg (phones), icons/ (menu, social
 scripts/hashPassword.mjs  makes the admin login settings
 scripts/seedStock.mjs     adds the first 10 dresses to the database
 docs/progress.md          what's done, what's next, decisions
+render.yaml               Render hosting settings (Blueprint). Secrets go in the Render dashboard
 ```
 
 - Keep files in `src/app/` thin and build pages from components.

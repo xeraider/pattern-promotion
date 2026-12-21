@@ -2,7 +2,10 @@
 
 ## Working on now
 - Version 1 is built. Requests, emails, admin stock and bookings work with the real database and
-  emails, tested with one dress. The privacy and refund pages are not committed yet.
+  emails, tested with one dress.
+- Hosting: deployed on Render (Free plan) at https://pattern-promotion.onrender.com, with Atlas
+  allowing Render. If the database stops connecting with "SSL alert number 80", Render's IP
+  isn't on Atlas's Network Access list.
 - Next:
   1. Add the rest of the dresses in `/admin/stock`, with copies and daily rates. Without them, a
      dress can't be requested
@@ -14,8 +17,10 @@
      `src/data/dresses.js` is only used by the seed script, so it can go once seeding is done
 - Before going live:
   1. Have someone qualified check the privacy and refund policies
-  2. Add every setting from `.env.local` to the host, and allow the host in Atlas
-  3. Check the host sets `x-forwarded-for` itself. The login, request and support limits rely on it
+  2. Check Render sets `x-forwarded-for` itself so visitors can't fake the first address. Render's
+     docs don't say. The login, request and support limits rely on it (`src/lib/rateLimit.js`)
+  3. Upgrade Render from Free to Starter (`plan: starter` in `render.yaml`, or in the dashboard),
+     so customers don't wait about a minute while the site wakes up
 
 ## Version 1 features
 - [x] Page shell: header, footer, navigation
@@ -111,6 +116,14 @@
 - The accepted email says "accepted", not "confirmed", because the terms want payment first.
 - Emails are sent from `patternpromotion.co.nz` through Resend. Its DNS is managed in Rocketspark.
   Google handles incoming email, so never remove the Google records there.
+- Hosted on Render, with its settings in `render.yaml`. It's on the Free plan for now, and will be
+  upgraded to Starter before going live, because Free sleeps after 15 minutes without visitors.
+- Render region is Singapore, the closest to NZ. It can't be changed once the service exists.
+- `render.yaml` doesn't set `NODE_ENV`. If it's `production` during the build, `npm ci` skips
+  devDependencies, and the build needs `babel-plugin-react-compiler`. `next start` sets it itself.
+- Render's health check uses `/terms`, because it doesn't read the database.
+- Secrets are entered in the Render dashboard, not in `render.yaml`. Render only asks for them when
+  a Blueprint first creates the service, so a new setting has to be added there by hand.
 
 ## Done
 - Project created with Next.js
@@ -144,3 +157,4 @@
 - Tested with the real database and emails: accepting and cancelling requests, days disabled in the
   calendar, the one-day range, the support limit, and the admin screens on a phone
 - Privacy and refund policy pages, with footer links
+- `render.yaml` Blueprint, deployed to Render, and Atlas Network Access set up for Render
