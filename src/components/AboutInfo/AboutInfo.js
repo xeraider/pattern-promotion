@@ -19,11 +19,11 @@ export default function AboutInfo() {
         <dl className={styles.details}>
           <div>
             <dt className={styles.term}>Phone</dt>
-            <dd className={styles.value}>[PHONE]</dd>
+            <dd className={styles.value}>+0064 210 830 9105</dd>
           </div>
           <div>
             <dt className={styles.term}>Email</dt>
-            <dd className={styles.value}>[EMAIL]</dd>
+            <dd className={styles.value}>patternpromotion@gmail.com</dd>
           </div>
           <div>
             <dt className={styles.term}>Address</dt>

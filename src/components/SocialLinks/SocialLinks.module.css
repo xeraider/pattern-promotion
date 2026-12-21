@@ -1,0 +1,42 @@
+.social {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.icons {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.link {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.message {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Not display: none when empty, or screen readers may not announce the message. */
+.message:not(:empty) {
+  margin-top: 8px;
+}
+
+@media (min-width: 768px) {
+  /* Takes the same width as the footer's name and tagline, which keeps the links centred. */
+  .social {
+    flex: 1;
+    align-items: flex-end;
+  }
+
+  .icons {
+    gap: 30px;
+  }
+}

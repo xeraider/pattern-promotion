@@ -184,7 +184,7 @@ export const termsSections = [
       "If you have any questions about these terms, a booking, garment care or a return, please contact us.",
       { strong: "Pattern Promotion" },
       "Email: patternpromotion@gmail.com",
-      "Website: [Insert website]",
+      "Website: www.patternpromotion.com",
       "Thank you for choosing Pattern Promotion. We hope you enjoy your rental!",
     ],
   },

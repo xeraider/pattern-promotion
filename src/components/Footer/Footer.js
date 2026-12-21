@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Image from "next/image";
-import { footerLinks, socialLinks } from "@/data/siteLinks";
+import SocialLinks from "@/components/SocialLinks/SocialLinks";
+import { footerLinks } from "@/data/siteLinks";
 import styles from "./Footer.module.css";
 
 export default function Footer() {
@@ -23,15 +23,7 @@ export default function Footer() {
         </ul>
       </nav>
 
-      <ul className={styles.social}>
-        {socialLinks.map((social) => (
-          <li key={social.label}>
-            <a href={social.href} aria-label={social.label} className={styles.socialLink}>
-              <Image src={social.icon} alt="" width={24} height={24} />
-            </a>
-          </li>
-        ))}
-      </ul>
+      <SocialLinks />
     </footer>
   );
 }

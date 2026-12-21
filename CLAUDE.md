@@ -13,7 +13,6 @@ npm run dev       # dev server, http://localhost:3000
 npm run build     # production build to .next/ (gitignored)
 npm run start     # serve the production build
 npm run lint      # ESLint (config: eslint.config.mjs)
-node --env-file=.env.local scripts/seedStock.mjs   # copies src/data/dresses.js into MongoDB
 ```
 
 There is no test runner configured.
@@ -51,11 +50,10 @@ src/
   hooks/                  useSomething.js, reusable React logic
   lib/                    server-only code: database, dresses, photos, requests, admin session, rate limits, emails
   utils/                  plain functions with no React, e.g. dates
-  data/                   sizes, rental settings, site links, location, dresses to seed
+  data/                   dress options (sizes), rental settings, site links, location, terms, privacy and refund policy text
 public/images/products/<slug>/    photos of the first 10 dresses
 public/images/            logo.svg, logo-mark.svg (phones), icons/ (menu, social, map pin, admin)
 scripts/hashPassword.mjs  makes the admin login settings
-scripts/seedStock.mjs     adds the first 10 dresses to the database
 docs/progress.md          what's done, what's next, decisions
 render.yaml               Render hosting settings (Blueprint). Secrets go in the Render dashboard
 ```
@@ -94,7 +92,7 @@ I write this project myself. You do only the parts I ask you to do.
 - Customers see availability and request dates. A request is not a confirmed booking: I confirm it by hand, and payment happens outside the site.
 - Wording must say "request", never "booked" or "confirmed", until I confirm.
 - Two confirmed rentals of the same physical dress must never overlap. Check this on the server, not only in the browser.
-- Each physical dress is one document in `copies`, with a size. `bookedDays` has one document per copy and day, and its unique `_id` (`<copyId>:<day>`) is what prevents overlaps. Only change it inside the transactions in `src/lib/requests.js`.
+- Each physical dress is one document in `copies`, with a size. `bookedDays` has one document per copy and day, and its unique `_id` (`<copyId>:<day>`) is what prevents overlaps. Only change it inside a transaction, through `src/lib/requests.js` (`retireCopy` in `src/lib/dresses.js` calls its `deleteCopyDays`).
 - Call `requireAdmin()` in every admin action and every read of customer data.
 
 ## Site rules

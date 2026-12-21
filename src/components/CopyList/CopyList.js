@@ -61,7 +61,7 @@ function Copy({ copy }) {
   const upcoming = `${copy.upcoming} upcoming ${copy.upcoming === 1 ? "rental" : "rentals"}`;
 
   function getQuestion(change) {
-    if (change === "retire") return `Remove ${copy.code} from stock for good?`;
+    if (change === "retire") return `Delete ${copy.code} for good? This can't be undone.`;
     if (change === "care" && copy.upcoming > 0) {
       return `${copy.code} has ${upcoming}, which won't change. Put it in care?`;
     }

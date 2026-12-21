@@ -8,7 +8,7 @@ import { textValue } from "@/utils/formData";
 
 const problems = {
   missing: "This has changed since you opened it. Reload the page.",
-  rented: "This copy has a current or upcoming rental, so it can't be retired.",
+  rented: "This copy has a current or upcoming rental, so it can't be deleted.",
 };
 
 const changes = new Map([

@@ -2,19 +2,15 @@
 
 ## Working on now
 - Version 1 is built. Requests, emails, admin stock and bookings work with the real database and
-  emails, tested with one dress.
-- Hosting: deployed on Render (Free plan) at https://pattern-promotion.onrender.com, with Atlas
+  emails, and all dresses are in `/admin/stock`.
+- Hosting: deployed on Render (Free plan) at https://pattern-promotion.onrender.com, with the
+  custom domain `patternpromotion.co.nz` in `render.yaml`, and Atlas
   allowing Render. If the database stops connecting with "SSL alert number 80", Render's IP
   isn't on Atlas's Network Access list.
 - Next:
-  1. Add the rest of the dresses in `/admin/stock`, with copies and daily rates. Without them, a
-     dress can't be requested
-  2. Delete any test documents left in `requests` and `bookedDays` in Atlas
-  3. Fill in the placeholders listed below
-  4. Send a support message and a rental request, and check each confirmation and its "Back to
-     home" button. On a phone, check the tick is in view in the modal
-  5. Decide whether to delete `src/components/AdminRequests/`. Nothing uses it now.
-     `src/data/dresses.js` is only used by the seed script, so it can go once seeding is done
+  1. Fill in the placeholders listed below
+  2. Optional: delete copies still marked `isRetired: true` in `copies` in Atlas. They were
+     retired before retiring deleted copies
 - Before going live:
   1. Have someone qualified check the privacy and refund policies
   2. Check Render sets `x-forwarded-for` itself so visitors can't fake the first address. Render's
@@ -34,8 +30,8 @@
 - [x] About page (`/about`): location banner, contact details, map
 - [x] Support page (`/support`): the form emails the inbox, and Reply goes to the customer.
   Before going live, add the three settings from `.env.local` to the host
-- [x] Terms page (`/terms`): all 16 sections are in, but the late return fee and
-  website must be filled in before going live
+- [x] Terms page (`/terms`): all 16 sections are in, but the late return fee must be filled in
+  before going live
 - [x] Privacy Policy (`/privacy`) and Cancellation and Refund Policy (`/refunds`), linked in the footer
 
 ## To decide
@@ -48,10 +44,9 @@
 - Prices: each dress shows `[PRICE] / [UNIT]` until it has a daily rate in `/admin/stock`.
 - V-Neck Bodycon Dress - Black in `/admin/stock`: material, fit and stretch.
   The modal hides them until they're filled in.
-- Social links in `src/data/siteLinks.js`: `[INSTAGRAM_URL]`, `[WHATSAPP_URL]`.
-- About page in `src/components/AboutInfo/AboutInfo.js`: `[PHONE]` and `[EMAIL]`.
-- Terms in `src/data/terms.js`: late return fee and how often it's charged (section 7),
-  website (section 16).
+- Social links in `src/data/siteLinks.js`: Instagram and WhatsApp have no `href`, so their icons
+  show "<Label> is unavailable for now." Add the real URLs there.
+- Terms in `src/data/terms.js`: late return fee and how often it's charged (section 7).
 
 ## Decisions (and why)
 - Customers request dates and I confirm by hand. No online payment for now.
@@ -102,7 +97,14 @@
 - A copy is on rent from its first day until it's marked returned. An overdue copy is flagged in
   admin, but its later dates aren't blocked.
 - A copy in care isn't given to new rentals until care is ended. Rentals it already has stay.
-- Dresses are hidden and copies are retired, never deleted, so old bookings still make sense.
+- Dresses are hidden, never deleted, so old bookings still make sense.
+- Retiring a copy deletes it and its past blocked days. It's refused while the copy has a current
+  or upcoming rental. Accepted requests save their copy code (`copyCode`), so old bookings still
+  show it.
+- Each dress keeps the last copy number used for each size (`copyNumbers`), so a deleted copy's
+  number is never reused.
+- Social links with no URL are buttons that show a short "unavailable" message under the icons
+  for 4 seconds, instead of broken links.
 - Uploaded photos are stored in MongoDB, shrunk to under 900 KB. The free plan holds 512 MB.
 - Admin uses Figma's layout in the site's blue, and says "Accepted" instead of "Confirmed".
 - Requests are for 2 to 7 days (`MIN_RENTAL_DAYS` and `MAX_RENTAL_DAYS`).
@@ -158,3 +160,9 @@
   calendar, the one-day range, the support limit, and the admin screens on a phone
 - Privacy and refund policy pages, with footer links
 - `render.yaml` Blueprint, deployed to Render, and Atlas Network Access set up for Render
+- All dresses added in `/admin/stock` (the first 10 by the seed script), and test data deleted
+- End-to-end check of the support form and rental request, with their confirmations, on desktop
+  and phone
+- Retiring a copy deletes it from the database
+- Removed the seed data, the seed script and the unused `AdminRequests` component
+- "Unavailable for now" message for the social links
