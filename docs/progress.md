@@ -39,6 +39,11 @@
   12 months, but nothing deletes them, so it must be done by hand in Atlas or automated.
 - What time a rental starts. The refund policy has a 72-hour limit but doesn't say what it's
   counted from.
+- Dark mode. It was built on a `feature/darkmode` branch but isn't in the code now. The approach
+  was: follow the device setting, a header toggle saved in localStorage, an inline script in
+  `layout.js` setting `data-theme` before paint (see the Next.js "preventing flash" guide), dark
+  colour variables in `globals.css`, `logo-dark.svg` / `logo-mark-dark.svg` in the header, the
+  black menu and social icons inverted, and a pure black `#000000` background to match the dark logo.
 
 ## Still placeholders (fill in by hand)
 - Prices: each dress shows `[PRICE] / [UNIT]` until it has a daily rate in `/admin/stock`.
