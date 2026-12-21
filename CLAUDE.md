@@ -13,7 +13,6 @@ npm run dev       # dev server, http://localhost:3000
 npm run build     # production build to .next/ (gitignored)
 npm run start     # serve the production build
 npm run lint      # ESLint (config: eslint.config.mjs)
-node --env-file=.env.local scripts/seedStock.mjs   # copies src/data/dresses.js into MongoDB
 ```
 
 There is no test runner configured.
@@ -51,11 +50,10 @@ src/
   hooks/                  useSomething.js, reusable React logic
   lib/                    server-only code: database, dresses, photos, requests, admin session, rate limits, emails
   utils/                  plain functions with no React, e.g. dates
-  data/                   sizes, rental settings, site links, location, dresses to seed
+  data/                   sizes, rental settings, site links, location
 public/images/products/<slug>/    photos of the first 10 dresses
 public/images/            logo.svg, logo-mark.svg (phones), icons/ (menu, social, map pin, admin)
 scripts/hashPassword.mjs  makes the admin login settings
-scripts/seedStock.mjs     adds the first 10 dresses to the database
 docs/progress.md          what's done, what's next, decisions
 render.yaml               Render hosting settings (Blueprint). Secrets go in the Render dashboard
 ```

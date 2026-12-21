@@ -1,5 +1,5 @@
 // Links used by the header and footer.
-// The social URLs are placeholders.
+// A social link with no href shows a "not available" message instead.
 
 export const mainLinks = [
   { href: "/", label: "Rent" },
@@ -16,6 +16,6 @@ export const footerLinks = [
 ];
 
 export const socialLinks = [
-  { href: "[INSTAGRAM_URL]", label: "Instagram", icon: "/images/icons/instagram.svg" },
-  { href: "[WHATSAPP_URL]", label: "WhatsApp", icon: "/images/icons/whatsapp.svg" },
+  { href: null, label: "Instagram", icon: "/images/icons/instagram.svg" },
+  { href: null, label: "WhatsApp", icon: "/images/icons/whatsapp.svg" },
 ];

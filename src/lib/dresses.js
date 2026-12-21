@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { SIZES } from "@/data/dressOptions";
 import { getDb, Problem, runTransaction } from "@/lib/db";
 import { deletePhotos, keepPhotos } from "@/lib/photos";
+import { deleteCopyDays } from "@/lib/requests";
 import { requireAdmin } from "@/lib/session";
 import { getBookingStatus } from "@/utils/bookingStatus";
 import { todayInNewZealand } from "@/utils/dates";
@@ -178,12 +179,15 @@ export async function createDress(slug, details, quantities) {
   const copies = Object.entries(quantities).flatMap(([size, quantity]) =>
     newCopies(slug, size, 1, quantity),
   );
-
   try {
     return await runTransaction(async (db, session) => {
       await db
         .collection("dresses")
-        .insertOne({ _id: slug, ...details, createdAt: new Date() }, { session });
+        // copyNumbers is the last number used for each size, so deleting a copy never frees it.
+        .insertOne(
+          { _id: slug, ...details, copyNumbers: quantities, createdAt: new Date() },
+          { session },
+        );
       if (copies.length > 0) {
         // Copied, because MongoDB adds an _id to each one and this can run again.
         await db.collection("copies").insertMany(copies.map((copy) => ({ ...copy })), { session });
@@ -221,16 +225,25 @@ export async function addCopies(slug, size, quantity) {
     // Updating the dress makes two of these at once run one after the other.
     const dress = await db
       .collection("dresses")
-      .updateOne({ _id: slug }, { $set: { copiesAddedAt: new Date() } }, { session });
-    if (dress.matchedCount === 0) throw new Problem("missing");
+      .findOneAndUpdate({ _id: slug }, { $set: { copiesAddedAt: new Date() } }, { session });
+    if (!dress) throw new Problem("missing");
 
-    // Includes retired copies, so a number is never used twice.
+    // Deleted copies keep their number in copyNumbers, so a number is never used twice. Dresses
+    // made before copyNumbers existed only have their copies to go by.
     const last = await db
       .collection("copies")
       .findOne({ dressSlug: slug, size }, { sort: { number: -1 }, session });
+    const first = Math.max(dress.copyNumbers?.[size] ?? 0, last?.number ?? 0) + 1;
     await db
       .collection("copies")
-      .insertMany(newCopies(slug, size, (last?.number ?? 0) + 1, quantity), { session });
+      .insertMany(newCopies(slug, size, first, quantity), { session });
+    await db
+      .collection("dresses")
+      .updateOne(
+        { _id: slug },
+        { $set: { [`copyNumbers.${size}`]: first + quantity - 1 } },
+        { session },
+      );
     return {};
   });
 }
@@ -245,7 +258,8 @@ export async function setCopyInCare(id, inCare) {
   return matchedCount === 1 ? {} : { problem: "missing" };
 }
 
-// Takes a copy out of stock for good. It stays in the database for old bookings.
+// Deletes a copy from the database for good, with its past blocked days. Old bookings keep
+// the copy code saved on them when it was claimed.
 export async function retireCopy(id) {
   await requireAdmin();
   if (!ObjectId.isValid(id)) return { problem: "missing" };
@@ -253,15 +267,17 @@ export async function retireCopy(id) {
 
   return runTransaction(async (db, session) => {
     // Accepting a rental also updates its copy, so the two can't happen at the same time.
-    const { matchedCount } = await db
+    const { deletedCount } = await db
       .collection("copies")
-      .updateOne({ _id, isRetired: false }, { $set: { isRetired: true } }, { session });
-    if (matchedCount === 0) throw new Problem("missing");
+      .deleteOne({ _id, isRetired: false }, { session });
+    if (deletedCount === 0) throw new Problem("missing");
 
     const rental = await db
       .collection("requests")
       .findOne({ ...ACTIVE_RENTAL, copyId: _id }, { session });
     if (rental) throw new Problem("rented");
+
+    await deleteCopyDays(db, session, _id);
     return {};
   });
 }

@@ -41,16 +41,6 @@
   line-height: 1.45;
 }
 
-.social {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.socialLink {
-  display: block;
-}
-
 @media (min-width: 768px) {
   .footer {
     flex-direction: row;
@@ -58,7 +48,7 @@
     padding-bottom: 43px;
   }
 
-  /* .brand and .social take equal width, which keeps the links centred. */
+  /* .brand and SocialLinks take equal width, which keeps the links centred. */
   .brand {
     display: flex;
     flex: 1;
@@ -76,11 +66,5 @@
     padding-bottom: 0;
     font-size: 16px;
     font-weight: 500;
-  }
-
-  .social {
-    flex: 1;
-    justify-content: flex-end;
-    gap: 30px;
   }
 }

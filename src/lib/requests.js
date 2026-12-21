@@ -101,7 +101,17 @@ async function claimCopy(db, session, { requestId, dressSlug, size, from, to }) 
     days.map((day) => ({ _id: `${copy._id}:${day}`, copyId: copy._id, dressSlug, size, day, requestId })),
     { session },
   );
-  return copy._id;
+
+  // Saved on the request, so the booking still shows it after the copy is deleted.
+  const dress = await db
+    .collection("dresses")
+    .findOne({ _id: dressSlug }, { projection: { sku: 1 }, session });
+  return { copyId: copy._id, copyCode: dress ? copyCode(dress.sku, copy) : null };
+}
+
+// Removes a copy's blocked days when the copy is deleted. Call it inside that transaction.
+export async function deleteCopyDays(db, session, copyId) {
+  await db.collection("bookedDays").deleteMany({ copyId }, { session });
 }
 
 async function runClaim(work) {
@@ -125,11 +135,11 @@ export async function acceptRequest(id) {
     if (!pending) throw new Problem("decided");
     if (pending.from < todayInNewZealand()) throw new Problem("past");
 
-    const copyId = await claimCopy(db, session, { ...pending, requestId: _id });
+    const { copyId, copyCode } = await claimCopy(db, session, { ...pending, requestId: _id });
     // The filter includes "pending", so a request can only be decided once.
     const request = await requests.findOneAndUpdate(
       { _id, status: "pending" },
-      { $set: { status: "accepted", copyId, decidedAt: new Date() } },
+      { $set: { status: "accepted", copyId, copyCode, decidedAt: new Date() } },
       { session, returnDocument: "after" },
     );
     if (!request) throw new Problem("decided");
@@ -144,7 +154,7 @@ export async function createAcceptedBooking(details) {
   const _id = new ObjectId();
 
   return runClaim(async (db, session) => {
-    const copyId = await claimCopy(db, session, { ...details, requestId: _id });
+    const { copyId, copyCode } = await claimCopy(db, session, { ...details, requestId: _id });
     const now = new Date();
     const request = {
       _id,
@@ -152,6 +162,7 @@ export async function createAcceptedBooking(details) {
       reference,
       status: "accepted",
       copyId,
+      copyCode,
       createdAt: now,
       decidedAt: now,
       returnedAt: null,
@@ -261,10 +272,13 @@ export async function getRequest(id) {
   const request = await db.collection("requests").findOne({ _id: new ObjectId(id) });
   if (!request) return null;
 
-  const [dress, copy] = await Promise.all([
-    db.collection("dresses").findOne({ _id: request.dressSlug }),
-    request.copyId ? db.collection("copies").findOne({ _id: request.copyId }) : null,
-  ]);
+  // Requests accepted before copy codes were saved on them look the copy up instead.
+  const [dress, copy] = request.copyCode
+    ? []
+    : await Promise.all([
+        db.collection("dresses").findOne({ _id: request.dressSlug }),
+        request.copyId ? db.collection("copies").findOne({ _id: request.copyId }) : null,
+      ]);
   return {
     id,
     reference: request.reference ?? "",
@@ -280,7 +294,7 @@ export async function getRequest(id) {
     createdAt: request.createdAt,
     returnedAt: request.returnedAt ?? null,
     status: getBookingStatus(request, todayInNewZealand()),
-    copyCode: dress && copy ? copyCode(dress.sku, copy) : null,
+    copyCode: request.copyCode ?? (dress && copy ? copyCode(dress.sku, copy) : null),
     canCancel: canCancel(request),
     isEmailSent:
       request.status === "pending" ? request.receivedEmailSent : request.decisionEmailSent,
