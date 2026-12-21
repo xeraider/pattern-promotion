@@ -1,4 +1,11 @@
 :root {
+  color-scheme: light;
+
+  /* Theme helpers: icons and images that differ between light and dark */
+  --icon-filter: none;
+  --display-light: block;
+  --display-dark: none;
+
   /* Colours (from the Figma "PP" design) */
   --color-background: #ffffff;
   --color-surface-muted: #f4f4f4;
@@ -40,6 +47,45 @@
   --header-height: 73px;
   --radius-card: 16px;
   --radius-button: 6px;
+}
+
+/* Dark mode. `data-theme` is set by the script in layout.js and by ThemeToggle. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --icon-filter: invert(1);
+  --display-light: none;
+  --display-dark: block;
+
+  --color-background: #000000; /* matches the dark logo's background */
+  --color-surface-muted: #1e1e1e;
+  --color-image-placeholder: #1f1f1f;
+  --color-text: #f2f2f2;
+  --color-text-muted: rgb(255 255 255 / 60%);
+  --color-text-subtle: rgb(255 255 255 / 50%);
+  --color-text-tagline: rgb(255 255 255 / 55%);
+  --color-border: rgb(255 255 255 / 12%);
+  --color-divider: rgb(255 255 255 / 15%);
+  --color-accent: #4a9eea;
+  --color-accent-soft: #16283a;
+  --color-on-accent: #ffffff;
+  --color-error: #f2b8b5;
+  --color-hero: #2a2622;
+  --color-hero-text: #e6ddd3;
+
+  --color-modal-text: #eceef0;
+  --color-modal-text-muted: #a5acb5;
+  --color-modal-border: #33383e;
+  --color-modal-surface: #1f2226;
+  --color-modal-accent: #4a9eea;
+
+  --color-admin-background: #0f1012;
+  --color-status-green: #8fd1b3;
+  --color-status-green-soft: #1a3329;
+  --color-status-amber: #f0c58a;
+  --color-status-amber-soft: #3a2a14;
+  --color-status-red-soft: #3a1d1b;
+  --color-status-grey-soft: #2a2d31;
 }
 
 @media (min-width: 768px) {

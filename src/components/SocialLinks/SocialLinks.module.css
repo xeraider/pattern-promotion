@@ -18,6 +18,12 @@
   cursor: pointer;
 }
 
+/* The icons are black, so dark mode inverts them. */
+.icon {
+  display: block;
+  filter: var(--icon-filter);
+}
+
 .message {
   color: var(--color-text-muted);
   font-size: 14px;

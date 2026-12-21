@@ -20,7 +20,9 @@ export default function SocialLinks() {
     <div className={styles.social}>
       <ul className={styles.icons}>
         {socialLinks.map((social) => {
-          const icon = <Image src={social.icon} alt="" width={24} height={24} />;
+          const icon = (
+            <Image src={social.icon} alt="" width={24} height={24} className={styles.icon} />
+          );
           return (
             <li key={social.label}>
               {social.href ? (

@@ -20,9 +20,27 @@
   height: 72px;
 }
 
+.logoLight {
+  display: var(--display-light);
+}
+
+.logoDark {
+  display: var(--display-dark);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 @media (min-width: 768px) {
   .logo {
     width: 115px;
     height: 115px;
+  }
+
+  .actions {
+    gap: 32px;
   }
 }

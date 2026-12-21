@@ -1,0 +1,29 @@
+.toggle {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+/* The SVG is used as a stencil, so the icon takes the colour of the text. */
+.icon {
+  width: 24px;
+  height: 24px;
+  background: currentcolor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+
+/* The moon shows in light mode (switch to dark), the sun in dark mode. */
+.moon {
+  display: var(--display-light);
+  mask-image: url("/images/icons/moon.svg");
+}
+
+.sun {
+  display: var(--display-dark);
+  mask-image: url("/images/icons/sun.svg");
+}

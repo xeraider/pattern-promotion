@@ -18,7 +18,13 @@ export default function NavMenu({ links }) {
         aria-label="Menu"
         onClick={() => setIsOpen(!isOpen)}
       >
-        <Image src="/images/icons/menu.png" alt="" width={30} height={30} />
+        <Image
+          src="/images/icons/menu.png"
+          alt=""
+          width={30}
+          height={30}
+          className={styles.icon}
+        />
       </button>
       <ul id="main-menu" className={isOpen ? `${styles.list} ${styles.open}` : styles.list}>
         {links.map((link) => (

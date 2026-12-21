@@ -13,9 +13,17 @@ export const metadata = {
   description: "Rent dresses at an affordable price.",
 };
 
+// Runs before the first paint, so the page never flashes the wrong theme.
+// A saved choice (from ThemeToggle) wins; otherwise it follows the device and its changes.
+const themeScript = `(function(){try{var d=document.documentElement,s=localStorage.getItem("theme"),m=matchMedia("(prefers-color-scheme: dark)");d.dataset.theme=s||(m.matches?"dark":"light");if(!s)m.addEventListener("change",function(e){if(!localStorage.getItem("theme"))d.dataset.theme=e.matches?"dark":"light"})}catch(e){}})()`;
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={inter.variable}>
+    // suppressHydrationWarning: the script above changes data-theme before React hydrates.
+    <html lang="en" className={inter.variable} data-theme="light" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <Header />
         {children}
