@@ -3,7 +3,8 @@
 ## Working on now
 - Version 1 is built. Requests, emails, admin stock and bookings work with the real database and
   emails, and all dresses are in `/admin/stock`.
-- Hosting: deployed on Render (Free plan) at https://pattern-promotion.onrender.com, with Atlas
+- Hosting: deployed on Render (Free plan) at https://pattern-promotion.onrender.com, with the
+  custom domain `patternpromotion.co.nz` in `render.yaml`, and Atlas
   allowing Render. If the database stops connecting with "SSL alert number 80", Render's IP
   isn't on Atlas's Network Access list.
 - Next:
@@ -29,8 +30,8 @@
 - [x] About page (`/about`): location banner, contact details, map
 - [x] Support page (`/support`): the form emails the inbox, and Reply goes to the customer.
   Before going live, add the three settings from `.env.local` to the host
-- [x] Terms page (`/terms`): all 16 sections are in, but the late return fee and
-  website must be filled in before going live
+- [x] Terms page (`/terms`): all 16 sections are in, but the late return fee must be filled in
+  before going live
 - [x] Privacy Policy (`/privacy`) and Cancellation and Refund Policy (`/refunds`), linked in the footer
 
 ## To decide
@@ -45,9 +46,7 @@
   The modal hides them until they're filled in.
 - Social links in `src/data/siteLinks.js`: Instagram and WhatsApp have no `href`, so their icons
   show "<Label> is unavailable for now." Add the real URLs there.
-- About page in `src/components/AboutInfo/AboutInfo.js`: `[PHONE]` and `[EMAIL]`.
-- Terms in `src/data/terms.js`: late return fee and how often it's charged (section 7),
-  website (section 16).
+- Terms in `src/data/terms.js`: late return fee and how often it's charged (section 7).
 
 ## Decisions (and why)
 - Customers request dates and I confirm by hand. No online payment for now.
