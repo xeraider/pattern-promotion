@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: pattern-promotion
+    runtime: node
+    plan: free                 # change to "starter" to upgrade later
+    region: singapore          # closest to NZ. Can't be changed after the service is created
+    branch: master
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /terms
+    autoDeployTrigger: commit
+    domains:
+      - patternpromotion.co.nz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: MONGODB_URI
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: SUPPORT_EMAIL_TO
+        sync: false
+      - key: SUPPORT_EMAIL_FROM
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
