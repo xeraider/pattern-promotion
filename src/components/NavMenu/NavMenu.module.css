@@ -7,6 +7,12 @@
   cursor: pointer;
 }
 
+/* The menu icon is black, so dark mode inverts it. */
+.icon {
+  display: block;
+  filter: var(--icon-filter);
+}
+
 /* Phones: the links drop down below the header when the menu is open. */
 .list {
   display: none;
