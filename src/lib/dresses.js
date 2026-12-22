@@ -23,8 +23,9 @@ export function copyCode(sku, { size, number }) {
   return `${sku}-${size}-${number}`;
 }
 
-// The dresses on the site. `sizes` are the ones we own. Never add stock numbers or anything
-// private here, because this is sent to every visitor. Call updateTag("dresses") after changes.
+// The dresses on the site, leaving out any with no copies. `sizes` are the ones we own. Never add
+// stock numbers or anything private here, because this is sent to every visitor. Call
+// updateTag("dresses") after changes.
 export async function getPublicDresses() {
   "use cache";
   cacheTag("dresses");
@@ -36,20 +37,22 @@ export async function getPublicDresses() {
     db.collection("copies").find({ isRetired: false }).toArray(),
   ]);
 
-  return dresses.map((dress) => ({
-    slug: dress._id,
-    name: dress.name,
-    sizes: sortSizes(
-      copies.filter(({ dressSlug }) => dressSlug === dress._id).map(({ size }) => size),
-    ),
-    colour: dress.colour,
-    material: dress.material,
-    fit: dress.fit,
-    stretch: dress.stretch,
-    measurements: dress.measurements,
-    photos: dress.photos,
-    dailyRate: dress.dailyRate,
-  }));
+  return dresses
+    .map((dress) => ({
+      slug: dress._id,
+      name: dress.name,
+      sizes: sortSizes(
+        copies.filter(({ dressSlug }) => dressSlug === dress._id).map(({ size }) => size),
+      ),
+      colour: dress.colour,
+      material: dress.material,
+      fit: dress.fit,
+      stretch: dress.stretch,
+      measurements: dress.measurements,
+      photos: dress.photos,
+      dailyRate: dress.dailyRate,
+    }))
+    .filter(({ sizes }) => sizes.length > 0);
 }
 
 // The name of a dress customers can request in this size, or null.
