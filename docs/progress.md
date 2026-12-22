@@ -39,11 +39,6 @@
   12 months, but nothing deletes them, so it must be done by hand in Atlas or automated.
 - What time a rental starts. The refund policy has a 72-hour limit but doesn't say what it's
   counted from.
-- Dark mode. It was built on a `feature/darkmode` branch but isn't in the code now. The approach
-  was: follow the device setting, a header toggle saved in localStorage, an inline script in
-  `layout.js` setting `data-theme` before paint (see the Next.js "preventing flash" guide), dark
-  colour variables in `globals.css`, `logo-dark.svg` / `logo-mark-dark.svg` in the header, the
-  black menu and social icons inverted, and a pure black `#000000` background to match the dark logo.
 
 ## Still placeholders (fill in by hand)
 - Prices: each dress shows `[PRICE] / [UNIT]` until it has a daily rate in `/admin/stock`.
@@ -103,6 +98,8 @@
   admin, but its later dates aren't blocked.
 - A copy in care isn't given to new rentals until care is ended. Rentals it already has stay.
 - Dresses are hidden, never deleted, so old bookings still make sense.
+- A dress with no copies has no card on the site, because it can't be requested. It stays in
+  `/admin/stock`. A dress whose copies are all in care or on rent keeps its card.
 - Retiring a copy deletes it and its past blocked days. It's refused while the copy has a current
   or upcoming rental. Accepted requests save their copy code (`copyCode`), so old bookings still
   show it.
@@ -131,6 +128,8 @@
 - Render's health check uses `/terms`, because it doesn't read the database.
 - Secrets are entered in the Render dashboard, not in `render.yaml`. Render only asks for them when
   a Blueprint first creates the service, so a new setting has to be added there by hand.
+- Dark mode follows the device setting until the visitor uses the header toggle, which is saved in
+  localStorage. An inline script in `layout.js` sets `data-theme` before paint, so there's no flash.
 
 ## Done
 - Project created with Next.js
@@ -171,3 +170,6 @@
 - Retiring a copy deletes it from the database
 - Removed the seed data, the seed script and the unused `AdminRequests` component
 - "Unavailable for now" message for the social links
+- Dresses with no copies are left out of the home page (`getPublicDresses` in `src/lib/dresses.js`).
+  Lint and build pass, but not yet checked in the browser
+- Dark mode, with a toggle in the header (`ThemeToggle`)
