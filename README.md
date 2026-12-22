@@ -4,7 +4,7 @@ Website for Pattern Promotion, a personally run clothing rental business in New 
 Customers browse dresses for weddings and parties, check which dates are free, and send a rental
 request. Each request is accepted or declined by hand, and payment happens outside the site.
 
-Live site: https://pattern-promotion.onrender.com
+Live site: https://patternpromotion.co.nz
 
 ## Features
 
