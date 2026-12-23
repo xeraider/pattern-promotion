@@ -159,7 +159,9 @@
 
 /* Beside the photo, only the form scrolls. The padding leaves room for focus outlines. */
 @media (min-width: 880px) {
+  /* Fits the form with pickup chosen. A fixed height stops the modal growing for the address. */
   .form {
+    height: 812px;
     min-height: 0;
     margin: -4px;
     padding: 4px;
