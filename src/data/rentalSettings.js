@@ -16,3 +16,6 @@ export const MIN_RENTAL_DAYS = 2;
 
 // The longest booking you can enter in admin. A safety limit, not a rental policy.
 export const MAX_RENTAL_DAYS = 7;
+
+// How the customer gets the dress. The keys are saved on requests, so only change the labels.
+export const DELIVERY_METHODS = { pickup: "Pickup", delivery: "Delivery" };

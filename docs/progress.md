@@ -9,13 +9,16 @@
   isn't on Atlas's Network Access list.
 - Next:
   1. Test function-day requests with a real one: both emails, the booking page, accepting it, and
-     its days then being disabled. Also save a different extra day fee on a dress in `/admin/stock`
+     its days then being disabled. Also save a different extra day fee on a dress in `/admin/stock`.
+     Send one pickup and one delivery request, and try both in the admin add-booking form
   2. Check each dress's saved price is right for a whole rental, because it used to be per day
   3. Fill in the placeholders listed below
   4. Try the photo zoom in the modal on a real phone, because touch was only simulated
   5. Optional: replace the small photos (300-430px wide) with larger originals in `/admin/stock`,
      because they look soft when zoomed
-  6. Optional: delete copies still marked `isRetired: true` in `copies` in Atlas. They were
+  6. Reword "Shipping and Delivery" in `src/data/terms.js`: it asks for a delivery address and
+     doesn't mention pickup
+  7. Optional: delete copies still marked `isRetired: true` in `copies` in Atlas. They were
      retired before retiring deleted copies
 - Before going live:
   1. Have someone qualified check the privacy and refund policies
@@ -29,6 +32,7 @@
 - [x] Browse dresses (home page `/`, the "Rent" page)
 - [x] Quick view modal (replaces the single dress page): photos, details, measurements
 - [x] Request dates: function-day calendar with the total price, details form, and an email saying it was received
+- [x] Pickup or delivery: customers choose one, and only deliveries ask for an address
 - [x] Availability: days taken by accepted requests are disabled in the calendar
 - [x] Admin dashboard (`/admin`): accept, decline or cancel requests, which emails the customer
 - [x] Admin stock: copies of each size, In care, adding and editing dresses, photo uploads
@@ -129,6 +133,10 @@
   the database, so nothing had to be migrated.
 - The server works out the total and saves it on the request (`totalPrice`, in cents), so later price
   changes don't affect it.
+- Customers must choose pickup or delivery (`deliveryMethod`), with neither preselected so nobody sends
+  the wrong one by accident. Pickup details are arranged by email. The price is the same for both.
+- A pickup never saves an address. Requests from before this choice have no `deliveryMethod`, so
+  admin shows "–" and keeps their address.
 - An accepted request can be cancelled only before its first day. After that the customer may
   have the dress, so its days stay taken.
 - The new request email to us has only the dress and dates. Customer details stay in `/admin`.
@@ -196,3 +204,6 @@
   build pass, and the calendar and totals were checked in a browser with made-up taken dates
 - Full photos in the modal, with click to zoom and drag or swipe to look around (`ZoomPhoto`). Lint and
   build pass, and it was checked in a browser at desktop and phone sizes
+- Pickup or delivery on the request form, admin bookings and emails. Lint and build pass, and the
+  request form was checked in a browser at phone and desktop sizes. The emails, booking page and
+  admin form haven't been checked in use

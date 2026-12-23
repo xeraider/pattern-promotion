@@ -10,7 +10,7 @@ import { textValue } from "@/utils/formData";
 import { getRentalDates, getTotalPrice } from "@/utils/rental";
 import { customerSchema, getFunctionDatesError } from "@/utils/requestSchema";
 
-const FIELDS = ["name", "email", "phone", "address", "message"];
+const FIELDS = ["name", "email", "phone", "deliveryMethod", "address", "message"];
 
 export async function sendRentalRequest(previousState, formData) {
   // People can't see this field, so only bots fill it in. Pretend it worked.

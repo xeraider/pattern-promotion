@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import ThanksMessage from "@/components/ThanksMessage/ThanksMessage";
+import { DELIVERY_METHODS } from "@/data/rentalSettings";
 import { countDays, formatDateRange, fromDateString, toDateString } from "@/utils/dates";
 import { formatPrice } from "@/utils/money";
 import { getRentalDates, getTotalPrice } from "@/utils/rental";
@@ -21,6 +22,7 @@ function focusOnAppear(element) {
 // `range` is the days of the function.
 export default function RequestForm({ dress, size, range, onChangeDates, onClose }) {
   const [state, formAction, pending] = useActionState(sendRentalRequest, { status: "idle" });
+  const [deliveryMethod, setDeliveryMethod] = useState(null);
   const { status, errors = {}, values = {} } = state;
 
   if (status === "success") {
@@ -92,16 +94,26 @@ export default function RequestForm({ dress, size, range, onChangeDates, onClose
         values={values}
         errors={errors}
       />
-      <Field
-        as="textarea"
-        label="Delivery address *"
-        name="address"
-        autoComplete="street-address"
-        rows={3}
-        required
-        values={values}
-        errors={errors}
+      <DeliveryMethodField
+        value={values.deliveryMethod}
+        error={errors.deliveryMethod?.[0]}
+        onChange={setDeliveryMethod}
       />
+      {deliveryMethod === "pickup" && (
+        <p className={styles.muted}>We&apos;ll email you to arrange pickup.</p>
+      )}
+      {deliveryMethod === "delivery" && (
+        <Field
+          as="textarea"
+          label="Delivery address *"
+          name="address"
+          autoComplete="street-address"
+          rows={3}
+          required
+          values={values}
+          errors={errors}
+        />
+      )}
       <Field
         as="textarea"
         label="Message (optional)"
@@ -129,6 +141,40 @@ export default function RequestForm({ dress, size, range, onChangeDates, onClose
         )}
       </div>
     </form>
+  );
+}
+
+// `value` is the choice last sent. React resets the form after sending, which would clear the
+// radios if they used `checked` instead of `defaultChecked`.
+function DeliveryMethodField({ value, error, onChange }) {
+  return (
+    <fieldset
+      className={styles.methods}
+      aria-describedby={error && "request-deliveryMethod-error"}
+    >
+      <legend className={styles.legend}>Pickup or delivery *</legend>
+      <div className={styles.options}>
+        {Object.entries(DELIVERY_METHODS).map(([id, label]) => (
+          <label key={id} className={styles.option}>
+            <input
+              type="radio"
+              name="deliveryMethod"
+              value={id}
+              required
+              defaultChecked={id === value}
+              onChange={() => onChange(id)}
+              className={styles.radio}
+            />
+            <span className={styles.method}>{label}</span>
+          </label>
+        ))}
+      </div>
+      {error && (
+        <p id="request-deliveryMethod-error" role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
+    </fieldset>
   );
 }
 
