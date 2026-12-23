@@ -12,7 +12,10 @@
      its days then being disabled. Also save a different extra day fee on a dress in `/admin/stock`
   2. Check each dress's saved price is right for a whole rental, because it used to be per day
   3. Fill in the placeholders listed below
-  4. Optional: delete copies still marked `isRetired: true` in `copies` in Atlas. They were
+  4. Try the photo zoom in the modal on a real phone, because touch was only simulated
+  5. Optional: replace the small photos (300-430px wide) with larger originals in `/admin/stock`,
+     because they look soft when zoomed
+  6. Optional: delete copies still marked `isRetired: true` in `copies` in Atlas. They were
      retired before retiring deleted copies
 - Before going live:
   1. Have someone qualified check the privacy and refund policies
@@ -72,6 +75,8 @@
 - Card button says "Request dates", not "Rent", because a request isn't a booking.
 - Each card has a photo carousel (swipe, arrows, dots) built with CSS scroll-snap,
   no carousel library.
+- Cards crop photos to a fixed size, but the modal shows the whole photo. Clicking it zooms in place
+  (`ZoomPhoto`), not in a full-screen viewer, so the dress details stay visible on desktop.
 - Header and footer live in the root layout so every future page gets them.
 - Phones and desktop switch at 768px.
 - About and Location are one page, `/about`. Contact Us became Support, `/support`,
@@ -189,3 +194,5 @@
 - Dark mode, with a toggle in the header (`ThemeToggle`)
 - Requests by function day, with fixed prices and an extra day fee (`src/utils/rental.js`). Lint and
   build pass, and the calendar and totals were checked in a browser with made-up taken dates
+- Full photos in the modal, with click to zoom and drag or swipe to look around (`ZoomPhoto`). Lint and
+  build pass, and it was checked in a browser at desktop and phone sizes

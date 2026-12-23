@@ -1,10 +1,10 @@
 "use client";
 
 import { Activity, useId, useLayoutEffect, useRef, useState } from "react";
-import Image from "next/image";
 import RequestDates from "@/components/RequestDates/RequestDates";
 import RequestForm from "@/components/RequestForm/RequestForm";
 import SizePicker from "@/components/SizePicker/SizePicker";
+import ZoomPhoto from "@/components/ZoomPhoto/ZoomPhoto";
 import { MEASUREMENTS } from "@/data/dressOptions";
 import styles from "./QuickView.module.css";
 
@@ -81,14 +81,7 @@ export default function QuickView({ dress, photos, onClose }) {
       <div className={styles.panel}>
         <div className={styles.gallery}>
           <div className={styles.photo}>
-            <Image
-              key={photo.src}
-              src={photo.src}
-              alt={photo.alt}
-              fill
-              sizes="(min-width: 880px) 424px, 100vw"
-              className={styles.image}
-            />
+            <ZoomPhoto key={photo.src} photo={photo} />
           </div>
 
           {photos.length > 1 && (
