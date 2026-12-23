@@ -2,6 +2,7 @@ import "server-only";
 import { ObjectId } from "mongodb";
 import { cacheLife, cacheTag } from "next/cache";
 import { SIZES } from "@/data/dressOptions";
+import { DEFAULT_EXTRA_DAY_FEE } from "@/data/rentalSettings";
 import { getDb, Problem, runTransaction } from "@/lib/db";
 import { deletePhotos, keepPhotos } from "@/lib/photos";
 import { deleteCopyDays } from "@/lib/requests";
@@ -51,18 +52,25 @@ export async function getPublicDresses() {
       measurements: dress.measurements,
       photos: dress.photos,
       dailyRate: dress.dailyRate,
+      extraDayFee: dress.extraDayFee ?? DEFAULT_EXTRA_DAY_FEE,
     }))
     .filter(({ sizes }) => sizes.length > 0);
 }
 
-// The name of a dress customers can request in this size, or null.
+// The name and prices of a dress customers can request in this size, or null.
 export async function findRentableDress(slug, size) {
   const db = await getDb();
   const [dress, copy] = await Promise.all([
     db.collection("dresses").findOne({ _id: slug, isHidden: false }),
     db.collection("copies").findOne({ dressSlug: slug, size, isRetired: false }),
   ]);
-  return dress && copy ? { slug, name: dress.name } : null;
+  if (!dress || !copy) return null;
+  return {
+    slug,
+    name: dress.name,
+    dailyRate: dress.dailyRate ?? null,
+    extraDayFee: dress.extraDayFee ?? DEFAULT_EXTRA_DAY_FEE,
+  };
 }
 
 function getStockStatus(total, available) {

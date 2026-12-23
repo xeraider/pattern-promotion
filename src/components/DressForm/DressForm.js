@@ -5,6 +5,8 @@ import AdminButton from "@/components/AdminButton/AdminButton";
 import AdminField, { AdminFieldGroup } from "@/components/AdminField/AdminField";
 import { WorkflowActions } from "@/components/WorkflowCard/WorkflowCard";
 import { MAX_COPIES_PER_SIZE, MEASUREMENTS, SIZES } from "@/data/dressOptions";
+import { DEFAULT_EXTRA_DAY_FEE } from "@/data/rentalSettings";
+import { formatPrice } from "@/utils/money";
 import PhotoField from "./PhotoField";
 import { saveDress } from "./saveDress";
 import styles from "./DressForm.module.css";
@@ -55,12 +57,20 @@ export default function DressForm({ dress, suggestedSku }) {
           error={errors.colour?.[0]}
         />
         <AdminField
-          label="Daily rental rate (NZ$)"
+          label="Rental price (NZ$)"
           name="dailyRate"
           inputMode="decimal"
-          hint="The site shows [PRICE] while this is empty."
+          hint="Covers one function day. The site shows [PRICE] while this is empty."
           defaultValue={dress?.dailyRate ? dress.dailyRate / 100 : ""}
           error={errors.dailyRate?.[0]}
+        />
+        <AdminField
+          label="Extra day fee (NZ$)"
+          name="extraDayFee"
+          inputMode="decimal"
+          hint={`Added for each function day after the first. Leave empty to use ${formatPrice(DEFAULT_EXTRA_DAY_FEE)}.`}
+          defaultValue={dress?.extraDayFee ? dress.extraDayFee / 100 : ""}
+          error={errors.extraDayFee?.[0]}
         />
         <AdminField
           label="Material (optional)"

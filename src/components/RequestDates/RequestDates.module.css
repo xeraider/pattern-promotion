@@ -185,6 +185,11 @@
   color: var(--color-on-accent);
 }
 
+/* The free days before and after the function. */
+.buffer .dayButton {
+  border: 1px dashed var(--color-modal-accent);
+}
+
 @media (hover: hover) {
   .navButton:not([aria-disabled="true"]):hover,
   .day:not(.disabled, .rangeStart, .rangeEnd) .dayButton:hover {

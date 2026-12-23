@@ -2,7 +2,9 @@
 
 import { useActionState } from "react";
 import ThanksMessage from "@/components/ThanksMessage/ThanksMessage";
-import { formatDateRange, toDateString } from "@/utils/dates";
+import { countDays, formatDateRange, fromDateString, toDateString } from "@/utils/dates";
+import { formatPrice } from "@/utils/money";
+import { getRentalDates, getTotalPrice } from "@/utils/rental";
 import { sendRentalRequest } from "./sendRentalRequest";
 import styles from "./RequestForm.module.css";
 
@@ -16,6 +18,7 @@ function focusOnAppear(element) {
   element?.focus();
 }
 
+// `range` is the days of the function.
 export default function RequestForm({ dress, size, range, onChangeDates, onClose }) {
   const [state, formAction, pending] = useActionState(sendRentalRequest, { status: "idle" });
   const { status, errors = {}, values = {} } = state;
@@ -29,18 +32,21 @@ export default function RequestForm({ dress, size, range, onChangeDates, onClose
     );
   }
 
-  const from = toDateString(range.from);
-  const to = toDateString(range.to);
+  const functionFrom = toDateString(range.from);
+  const functionTo = toDateString(range.to);
+  const rental = getRentalDates(functionFrom, functionTo);
+  const total = getTotalPrice(dress, countDays(functionFrom, functionTo));
   // Hide an old error once the customer has picked another size or different dates.
-  const isSameRental = state.size === size && state.from === from && state.to === to;
+  const isSameRental =
+    state.size === size && state.functionFrom === functionFrom && state.functionTo === functionTo;
   const datesError = isSameRental ? state.datesError : null;
 
   return (
     <form action={formAction} className={styles.form}>
       <input type="hidden" name="slug" value={dress.slug} />
       <input type="hidden" name="size" value={size} />
-      <input type="hidden" name="from" value={from} />
-      <input type="hidden" name="to" value={to} />
+      <input type="hidden" name="functionFrom" value={functionFrom} />
+      <input type="hidden" name="functionTo" value={functionTo} />
 
       <h2 ref={focusOnAppear} tabIndex={-1} className={styles.title}>
         Your details
@@ -51,11 +57,15 @@ export default function RequestForm({ dress, size, range, onChangeDates, onClose
           {dress.name}, size {size}
         </p>
         <p className={styles.dates}>
-          <span>{formatDateRange(range.from, range.to)}</span>
+          <span>Function: {formatDateRange(range.from, range.to)}</span>
           <button type="button" className={styles.change} onClick={onChangeDates}>
             Change dates
           </button>
         </p>
+        <p>
+          Rental: {formatDateRange(fromDateString(rental.from), fromDateString(rental.to))}
+        </p>
+        <p>Total: {formatPrice(total)}</p>
         {datesError && (
           <p role="alert" className={styles.error}>
             {datesError}

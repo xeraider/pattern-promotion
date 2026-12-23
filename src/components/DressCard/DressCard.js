@@ -34,10 +34,7 @@ export default function DressCard({ dress, preload = false }) {
             <div>
               <p className={styles.priceLabel}>Rent from</p>
               <p className={styles.price}>
-                {dress.dailyRate === null ? "[PRICE]" : formatPrice(dress.dailyRate)}{" "}
-                <span className={styles.priceUnit}>
-                  / {dress.dailyRate === null ? "[UNIT]" : "day"}
-                </span>
+                {formatPrice(dress.dailyRate)} <span className={styles.priceUnit}>/ rental</span>
               </p>
             </div>
             <button type="button" aria-haspopup="dialog" className={styles.button}>

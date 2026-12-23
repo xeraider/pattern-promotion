@@ -3,9 +3,17 @@
 import { useEffect, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { DayPicker } from "react-day-picker";
-import { MAX_RENTAL_DAYS, MIN_RENTAL_DAYS } from "@/data/rentalSettings";
-import { formatDate, formatDateRange, fromDateString, toDateString } from "@/utils/dates";
+import { BUFFER_DAYS, MAX_FUNCTION_DAYS } from "@/data/rentalSettings";
+import {
+  addDays,
+  countDays,
+  formatDateRange,
+  fromDateString,
+  listDays,
+  toDateString,
+} from "@/utils/dates";
 import { formatPrice } from "@/utils/money";
+import { getRentalDates, getTotalPrice } from "@/utils/rental";
 import styles from "./RequestDates.module.css";
 
 const calendarClassNames = {
@@ -27,24 +35,36 @@ const calendarClassNames = {
   range_end: styles.rangeEnd,
 };
 
-function getStatus(range, isComplete, isFree) {
-  if (isComplete && !isFree) {
-    return "No single dress is free for all of these days. Choose fewer or different days.";
-  }
-  if (isComplete) return formatDateRange(range.from, range.to);
-  if (range?.from) {
-    return `From ${formatDate(range.from)}. Choose your last day (at least ${MIN_RENTAL_DAYS} days in total).`;
-  }
-  return "Choose your first day.";
+// What the chosen function days mean for the rental, or null before any are chosen.
+function getRental(dress, range) {
+  if (!range?.from || !range?.to) return null;
+  const functionFrom = toDateString(range.from);
+  const functionTo = toDateString(range.to);
+  const { from, to } = getRentalDates(functionFrom, functionTo);
+  return {
+    dates: formatDateRange(fromDateString(from), fromDateString(to)),
+    total: formatPrice(getTotalPrice(dress, countDays(functionFrom, functionTo))),
+    bufferDays: [
+      ...listDays(from, addDays(functionFrom, -1)),
+      ...listDays(addDays(functionTo, 1), to),
+    ].map(fromDateString),
+  };
 }
 
-// Each copy of the dress has its own taken days, so a day is only taken when every copy is.
+// The days that can't be a function day, because the rental around it would include a taken day.
+function widenTakenDays(days) {
+  return [
+    ...new Set(days.flatMap((day) => listDays(addDays(day, -BUFFER_DAYS), addDays(day, BUFFER_DAYS)))),
+  ];
+}
+
+// Each copy of the dress has its own days that can't be a function day, so a day is only taken when every copy is.
 function daysTakenInEvery(copies) {
   const [first = [], ...others] = copies;
   return first.filter((day) => others.every((days) => days.includes(day)));
 }
 
-// One copy has to be free for the whole rental.
+// One copy has to be free for the whole rental. `copies` are already widened by the buffer days.
 function isRangeFree(range, copies) {
   const from = toDateString(range.from);
   const to = toDateString(range.to);
@@ -66,7 +86,7 @@ function useUnavailableDays(slug, size) {
         });
         if (!response.ok) throw new Error("Availability not loaded");
         const { copies } = await response.json();
-        setResult({ status: "ready", copies });
+        setResult({ status: "ready", copies: copies.map(widenTakenDays) });
       } catch {
         if (!controller.signal.aborted) setResult({ status: "failed", copies: [] });
       }
@@ -84,11 +104,18 @@ export default function RequestDates({ dress, size, range, onRangeChange, onCont
   const [today] = useState(() => new Date());
   const [isOpen, setIsOpen] = useState(false);
   const { status, copies } = useUnavailableDays(dress.slug, size);
-  const isComplete = Boolean(range?.from && range?.to);
+  const rental = getRental(dress, range);
+  const isComplete = rental !== null;
   // If the days couldn't be loaded, the server still checks the request.
   const isFree = !isComplete || status !== "ready" || isRangeFree(range, copies);
-  const price =
-    dress.dailyRate === null ? "[PRICE] / [UNIT]" : `${formatPrice(dress.dailyRate)} / day`;
+  const price = `${formatPrice(dress.dailyRate)} / rental`;
+  // The dress has to be sent before the function, so today is too late.
+  const firstFunctionDay = fromDateString(addDays(toDateString(today), BUFFER_DAYS));
+
+  // The calendar leaves out the last day when it starts a new range. One day is a full choice here.
+  function handleSelect(newRange) {
+    onRangeChange(newRange?.from ? { from: newRange.from, to: newRange.to ?? newRange.from } : undefined);
+  }
 
   if (!size) {
     return (
@@ -129,28 +156,43 @@ export default function RequestDates({ dress, size, range, onRangeChange, onCont
           side="top"
           sideOffset={8}
           collisionPadding={6}
-          aria-label="Choose dates"
+          aria-label="Choose your function dates"
           className={styles.popover}
         >
           <DayPicker
             mode="range"
             selected={range}
-            onSelect={onRangeChange}
-            resetOnSelect
+            onSelect={handleSelect}
             excludeDisabled
-            // These count nights, so they are one less than the number of days.
-            min={MIN_RENTAL_DAYS - 1}
-            max={MAX_RENTAL_DAYS - 1}
-            disabled={[{ before: today }, ...daysTakenInEvery(copies).map(fromDateString)]}
+            // This counts nights, so it is one less than the number of days.
+            max={MAX_FUNCTION_DAYS - 1}
+            modifiers={{ buffer: rental?.bufferDays ?? [] }}
+            modifiersClassNames={{ buffer: styles.buffer }}
+            disabled={[{ before: firstFunctionDay }, ...daysTakenInEvery(copies).map(fromDateString)]}
             startMonth={today}
-            defaultMonth={range?.from ?? today}
+            defaultMonth={range?.from ?? firstFunctionDay}
             weekStartsOn={1}
             autoFocus
             classNames={calendarClassNames}
           />
 
-          <p className={styles.status} aria-live="polite">
-            {getStatus(range, isComplete, isFree)}
+          <div className={styles.status} aria-live="polite">
+            {!isComplete && <p>Choose the day of your function.</p>}
+            {isComplete && !isFree && (
+              <p>No single dress is free for all of these days. Choose fewer or different days.</p>
+            )}
+            {isComplete && isFree && (
+              <>
+                <p>Function: {formatDateRange(range.from, range.to)}</p>
+                <p>Rental: {rental.dates}</p>
+                <p>Total: {rental.total}</p>
+              </>
+            )}
+          </div>
+          <p className={styles.note}>
+            The rental includes the day before and the day after your function at no extra cost. For
+            a longer function, choose another day too (up to {MAX_FUNCTION_DAYS} days). Each extra
+            function day is {formatPrice(dress.extraDayFee)}.
           </p>
           {status === "loading" && (
             <p className={styles.note}>Checking which dates are taken…</p>
@@ -181,7 +223,7 @@ export default function RequestDates({ dress, size, range, onRangeChange, onCont
       {isComplete && isFree && (
         <button type="button" className={styles.primary} onClick={onContinue}>
           <span>Continue</span>
-          <span className={styles.price}>{price}</span>
+          <span className={styles.price}>{rental.total} total</span>
         </button>
       )}
     </div>
