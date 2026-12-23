@@ -1,15 +1,17 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import AdminButton from "@/components/AdminButton/AdminButton";
 import AdminField, { AdminFieldGroup } from "@/components/AdminField/AdminField";
 import { WorkflowActions } from "@/components/WorkflowCard/WorkflowCard";
+import { DELIVERY_METHODS } from "@/data/rentalSettings";
 import { createBooking } from "./createBooking";
 import styles from "./BookingForm.module.css";
 
 // `items` is a list of { value, label }, one for each dress and size.
 export default function BookingForm({ items, today }) {
   const [state, formAction, pending] = useActionState(createBooking, {});
+  const [deliveryMethod, setDeliveryMethod] = useState("");
   const { errors = {} } = state;
 
   // React empties a form after its action runs. Calling the action like this keeps what was
@@ -49,13 +51,33 @@ export default function BookingForm({ items, today }) {
           error={errors.phone?.[0]}
         />
         <AdminField
-          as="textarea"
-          label="Delivery address (optional)"
-          name="address"
-          rows={2}
-          maxLength={500}
-          error={errors.address?.[0]}
-        />
+          as="select"
+          label="Pickup or delivery"
+          name="deliveryMethod"
+          required
+          value={deliveryMethod}
+          onChange={(event) => setDeliveryMethod(event.target.value)}
+          error={errors.deliveryMethod?.[0]}
+        >
+          <option value="" disabled>
+            Choose pickup or delivery
+          </option>
+          {Object.entries(DELIVERY_METHODS).map(([id, label]) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </AdminField>
+        {deliveryMethod === "delivery" && (
+          <AdminField
+            as="textarea"
+            label="Delivery address (optional)"
+            name="address"
+            rows={2}
+            maxLength={500}
+            error={errors.address?.[0]}
+          />
+        )}
       </AdminFieldGroup>
 
       <AdminFieldGroup title="Rental details">

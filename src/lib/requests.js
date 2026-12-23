@@ -285,6 +285,8 @@ export async function getRequest(id) {
     name: request.name,
     email: request.email,
     phone: request.phone,
+    // Null for requests made before customers could choose pickup.
+    deliveryMethod: request.deliveryMethod ?? null,
     address: request.address,
     message: request.message,
     dressName: request.dressName,

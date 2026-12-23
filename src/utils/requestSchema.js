@@ -5,7 +5,7 @@ import { getRentalDates } from "@/utils/rental";
 
 const PHONE = /^\+?[\d\s()-]{6,}$/;
 
-export const customerSchema = z.object({
+const customerFields = z.object({
   name: z
     .string()
     .trim()
@@ -21,16 +21,33 @@ export const customerSchema = z.object({
     .trim()
     .max(30, "Use 30 characters or fewer.")
     .regex(PHONE, "Enter a valid phone number."),
-  address: z
-    .string()
-    .trim()
-    .min(1, "Enter your delivery address.")
-    .max(500, "Use 500 characters or fewer."),
   message: z.string().trim().max(2000, "Use 2000 characters or fewer."),
 });
 
+const address = z.string().trim().max(500, "Use 500 characters or fewer.");
+
+// Only deliveries have an address. One sent with a pickup is dropped, not saved.
+function withDeliveryMethod(fields, deliveryAddress) {
+  return z.discriminatedUnion(
+    "deliveryMethod",
+    [
+      fields.extend({
+        deliveryMethod: z.literal("pickup"),
+        address: z.string().transform(() => ""),
+      }),
+      fields.extend({ deliveryMethod: z.literal("delivery"), address: deliveryAddress }),
+    ],
+    { error: "Choose pickup or delivery." },
+  );
+}
+
+export const customerSchema = withDeliveryMethod(
+  customerFields,
+  address.min(1, "Enter your delivery address."),
+);
+
 // For bookings entered in admin, where the phone and address may not be known yet.
-export const adminBookingSchema = customerSchema.extend({
+const adminBookingFields = customerFields.extend({
   name: z
     .string()
     .trim()
@@ -41,8 +58,9 @@ export const adminBookingSchema = customerSchema.extend({
     .trim()
     .max(30, "Use 30 characters or fewer.")
     .refine((phone) => phone === "" || PHONE.test(phone), "Enter a valid phone number."),
-  address: z.string().trim().max(500, "Use 500 characters or fewer."),
 });
+
+export const adminBookingSchema = withDeliveryMethod(adminBookingFields, address);
 
 // For customers, who choose the days of their function.
 export function getFunctionDatesError(functionFrom, functionTo) {

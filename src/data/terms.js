@@ -113,14 +113,16 @@ export const termsSections = [
     ],
   },
   {
-    title: "Shipping and Delivery",
+    title: "Pickup, Shipping and Delivery",
     content: [
       [
-        "Shipping costs and delivery options will be displayed or communicated during booking. Return shipping instructions, costs and responsibilities will be communicated before or at the time of booking.",
-        "You must provide a complete and accurate delivery address.",
+        "You can choose pickup or delivery when you request a rental.",
+        "If you choose pickup, we will contact you by email to arrange the details.",
+        "Shipping costs and delivery options will be displayed or communicated during booking. Return instructions, costs and responsibilities will be communicated before or at the time of booking.",
+        "If you choose delivery, you must provide a complete and accurate delivery address.",
         "We will take reasonable care to dispatch garments as agreed. Delivery times are estimates unless we have confirmed a specific commitment, so allow enough time before your event.",
         "Contact us promptly if tracking shows a delivery issue, and as soon as possible if a parcel arrives damaged, incomplete or with the wrong garment.",
-        "Follow the return shipping instructions and get proof of postage where applicable.",
+        "Follow the return instructions we give you and get proof of postage where applicable.",
         "We are not responsible for delays outside our reasonable control, but will make reasonable efforts to help resolve delivery issues.",
       ],
     ],

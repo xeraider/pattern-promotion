@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import AdminButton from "@/components/AdminButton/AdminButton";
 import StatusBadge from "@/components/StatusBadge/StatusBadge";
 import WorkflowCard, { WorkflowActions } from "@/components/WorkflowCard/WorkflowCard";
+import { DELIVERY_METHODS } from "@/data/rentalSettings";
 import { BOOKING_STATUSES } from "@/utils/bookingStatus";
 import { formatDate, formatDateRange, fromDateString } from "@/utils/dates";
 import { formatPrice } from "@/utils/money";
@@ -178,7 +179,12 @@ function BookingOverview({ booking }) {
           <Detail label="Rental price">
             {booking.totalPrice === null ? "–" : formatPrice(booking.totalPrice)}
           </Detail>
-          <Detail label="Delivery address">{booking.address || "–"}</Detail>
+          <Detail label="Pickup or delivery">
+            {DELIVERY_METHODS[booking.deliveryMethod] ?? "–"}
+          </Detail>
+          {booking.deliveryMethod !== "pickup" && (
+            <Detail label="Delivery address">{booking.address || "–"}</Detail>
+          )}
           <Detail label="Copy">
             {booking.copyCode ?? (booking.status === "pending" ? "Chosen when you accept" : "–")}
           </Detail>

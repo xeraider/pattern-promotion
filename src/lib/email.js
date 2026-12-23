@@ -1,5 +1,6 @@
 import "server-only";
 import { Resend } from "resend";
+import { DELIVERY_METHODS } from "@/data/rentalSettings";
 import { formatDateRange, fromDateString } from "@/utils/dates";
 import { formatPrice } from "@/utils/money";
 
@@ -15,6 +16,7 @@ const emails = {
     subject: "Your request has been accepted",
     opening: "Good news: we've accepted your rental request.",
     closing: "We'll contact you about payment and delivery.",
+    pickupClosing: "We'll contact you about payment and pickup.",
   },
   declined: {
     subject: "About your rental request",
@@ -51,17 +53,30 @@ function describeDates(from, to) {
 }
 
 // Bookings entered in admin have no function days or price, and nor do older requests.
-function describeRental({ dressName, size, from, to, functionFrom, functionTo, totalPrice }) {
+// Older ones have no delivery method either.
+function describeRental({
+  dressName,
+  size,
+  from,
+  to,
+  functionFrom,
+  functionTo,
+  totalPrice,
+  deliveryMethod,
+}) {
   const lines = [`Dress: ${dressName}`, `Size: ${size}`];
   if (functionFrom) lines.push(`Function: ${describeDates(functionFrom, functionTo)}`);
   lines.push(`Rental dates: ${describeDates(from, to)}`);
   if (totalPrice) lines.push(`Rental price: ${formatPrice(totalPrice)}`);
+  if (deliveryMethod) lines.push(`Pickup or delivery: ${DELIVERY_METHODS[deliveryMethod]}`);
   return lines.join("\n");
 }
 
 // `type` is "received", "accepted", "declined" or "cancelled".
 export async function sendRequestEmail(type, request) {
-  const { subject, opening, closing } = emails[type];
+  const { subject, opening, closing: usualClosing, pickupClosing } = emails[type];
+  const closing =
+    request.deliveryMethod === "pickup" && pickupClosing ? pickupClosing : usualClosing;
 
   await sendEmail((supportAddress) => ({
     to: request.email,

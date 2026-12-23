@@ -9,7 +9,7 @@ import { requireAdmin } from "@/lib/session";
 import { textValue } from "@/utils/formData";
 import { adminBookingSchema, getDatesError } from "@/utils/requestSchema";
 
-const FIELDS = ["name", "email", "phone", "address", "message"];
+const FIELDS = ["name", "email", "phone", "deliveryMethod", "address", "message"];
 
 export async function createBooking(previousState, formData) {
   await requireAdmin();
