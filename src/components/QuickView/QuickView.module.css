@@ -42,13 +42,8 @@
 .photo {
   position: relative;
   aspect-ratio: 424 / 484;
-  overflow: hidden;
   border-radius: 9px;
   background: var(--color-image-placeholder);
-}
-
-.image {
-  object-fit: cover;
 }
 
 .controls {
