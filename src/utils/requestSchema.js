@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { MAX_RENTAL_DAYS, MIN_RENTAL_DAYS } from "@/data/rentalSettings";
+import { MAX_FUNCTION_DAYS, MAX_RENTAL_DAYS, MIN_RENTAL_DAYS } from "@/data/rentalSettings";
 import { countDays, isDateString, todayInNewZealand } from "@/utils/dates";
+import { getRentalDates } from "@/utils/rental";
 
 const PHONE = /^\+?[\d\s()-]{6,}$/;
 
@@ -43,6 +44,21 @@ export const adminBookingSchema = customerSchema.extend({
   address: z.string().trim().max(500, "Use 500 characters or fewer."),
 });
 
+// For customers, who choose the days of their function.
+export function getFunctionDatesError(functionFrom, functionTo) {
+  if (!isDateString(functionFrom) || !isDateString(functionTo) || functionFrom > functionTo) {
+    return "Choose your function dates again.";
+  }
+  if (getRentalDates(functionFrom, functionTo).from < todayInNewZealand()) {
+    return "Your function is too soon for us to send the dress. Choose later dates.";
+  }
+  if (countDays(functionFrom, functionTo) > MAX_FUNCTION_DAYS) {
+    return `Choose ${MAX_FUNCTION_DAYS} function days or fewer.`;
+  }
+  return null;
+}
+
+// For bookings entered in admin, which use the first and last day of the rental.
 export function getDatesError(from, to) {
   if (!isDateString(from) || !isDateString(to) || from > to) {
     return "Choose your first and last day again.";

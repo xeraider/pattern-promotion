@@ -1,6 +1,7 @@
 import "server-only";
 import { Resend } from "resend";
 import { formatDateRange, fromDateString } from "@/utils/dates";
+import { formatPrice } from "@/utils/money";
 
 // Never put text the customer typed in the emails to customers. Anyone can enter someone else's
 // address, so it would let them send their own words to strangers.
@@ -45,9 +46,17 @@ async function sendEmail(createMessage) {
   if (error) throw new Error(`${error.name}: ${error.message}`);
 }
 
-function describeRental({ dressName, size, from, to }) {
-  const dates = formatDateRange(fromDateString(from), fromDateString(to));
-  return `Dress: ${dressName}\nSize: ${size}\nDates: ${dates}`;
+function describeDates(from, to) {
+  return formatDateRange(fromDateString(from), fromDateString(to));
+}
+
+// Bookings entered in admin have no function days or price, and nor do older requests.
+function describeRental({ dressName, size, from, to, functionFrom, functionTo, totalPrice }) {
+  const lines = [`Dress: ${dressName}`, `Size: ${size}`];
+  if (functionFrom) lines.push(`Function: ${describeDates(functionFrom, functionTo)}`);
+  lines.push(`Rental dates: ${describeDates(from, to)}`);
+  if (totalPrice) lines.push(`Rental price: ${formatPrice(totalPrice)}`);
+  return lines.join("\n");
 }
 
 // `type` is "received", "accepted", "declined" or "cancelled".

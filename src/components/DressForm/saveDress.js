@@ -8,7 +8,7 @@ import { createDress, updateDress } from "@/lib/dresses";
 import { requireAdmin } from "@/lib/session";
 import { textValue } from "@/utils/formData";
 
-const FIELDS = ["name", "sku", "colour", "material", "fit", "stretch", "dailyRate"];
+const FIELDS = ["name", "sku", "colour", "material", "fit", "stretch", "dailyRate", "extraDayFee"];
 const STRETCH = { "": null, yes: true, no: false };
 
 const optionalText = z
@@ -16,6 +16,14 @@ const optionalText = z
   .trim()
   .max(60, "Use 60 characters or fewer.")
   .transform((value) => value || null);
+
+// Saved in cents, or null when left empty.
+const optionalPrice = z
+  .string()
+  .trim()
+  .regex(/^(\d{1,4}(\.\d{1,2})?)?$/, "Enter an amount, like 85 or 85.50.")
+  .transform((value) => (value === "" ? null : Math.round(Number(value) * 100)))
+  .refine((cents) => cents !== 0, "Enter more than 0, or leave it empty.");
 
 const detailsSchema = z.object({
   name: z.string().trim().min(1, "Enter a name.").max(100, "Use 100 characters or fewer."),
@@ -28,12 +36,9 @@ const detailsSchema = z.object({
   material: optionalText,
   fit: optionalText,
   stretch: z.enum(["", "yes", "no"]).transform((value) => STRETCH[value]),
-  dailyRate: z
-    .string()
-    .trim()
-    .regex(/^(\d{1,4}(\.\d{1,2})?)?$/, "Enter an amount, like 85 or 85.50.")
-    .transform((value) => (value === "" ? null : Math.round(Number(value) * 100)))
-    .refine((cents) => cents !== 0, "Enter more than 0, or leave it empty."),
+  // The fixed rental price. The name is from when dresses were priced per day.
+  dailyRate: optionalPrice,
+  extraDayFee: optionalPrice,
   photos: z
     .array(z.string().regex(/^\/(api\/photos|images\/products)\/[\w./%-]+$/))
     .min(1, "Add at least one photo.")

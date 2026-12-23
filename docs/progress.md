@@ -8,8 +8,11 @@
   allowing Render. If the database stops connecting with "SSL alert number 80", Render's IP
   isn't on Atlas's Network Access list.
 - Next:
-  1. Fill in the placeholders listed below
-  2. Optional: delete copies still marked `isRetired: true` in `copies` in Atlas. They were
+  1. Test function-day requests with a real one: both emails, the booking page, accepting it, and
+     its days then being disabled. Also save a different extra day fee on a dress in `/admin/stock`
+  2. Check each dress's saved price is right for a whole rental, because it used to be per day
+  3. Fill in the placeholders listed below
+  4. Optional: delete copies still marked `isRetired: true` in `copies` in Atlas. They were
      retired before retiring deleted copies
 - Before going live:
   1. Have someone qualified check the privacy and refund policies
@@ -22,7 +25,7 @@
 - [x] Page shell: header, footer, navigation
 - [x] Browse dresses (home page `/`, the "Rent" page)
 - [x] Quick view modal (replaces the single dress page): photos, details, measurements
-- [x] Request dates: calendar, details form, and an email saying it was received
+- [x] Request dates: function-day calendar with the total price, details form, and an email saying it was received
 - [x] Availability: days taken by accepted requests are disabled in the calendar
 - [x] Admin dashboard (`/admin`): accept, decline or cancel requests, which emails the customer
 - [x] Admin stock: copies of each size, In care, adding and editing dresses, photo uploads
@@ -39,9 +42,11 @@
   12 months, but nothing deletes them, so it must be done by hand in Atlas or automated.
 - What time a rental starts. The refund policy has a 72-hour limit but doesn't say what it's
   counted from.
+- Whether the refund policy's days "before rental" should count from the first rental day, which is
+  now the day before the function.
 
 ## Still placeholders (fill in by hand)
-- Prices: each dress shows `[PRICE] / [UNIT]` until it has a daily rate in `/admin/stock`.
+- Prices: a dress shows `[PRICE] / rental` until it has a rental price in `/admin/stock`.
 - V-Neck Bodycon Dress - Black in `/admin/stock`: material, fit and stretch.
   The modal hides them until they're filled in.
 - Social links in `src/data/siteLinks.js`: Instagram and WhatsApp have no `href`, so their icons
@@ -109,7 +114,16 @@
   for 4 seconds, instead of broken links.
 - Uploaded photos are stored in MongoDB, shrunk to under 900 KB. The free plan holds 512 MB.
 - Admin uses Figma's layout in the site's blue, and says "Accepted" instead of "Confirmed".
-- Requests are for 2 to 7 days (`MIN_RENTAL_DAYS` and `MAX_RENTAL_DAYS`).
+- Customers choose 1 to 5 function days (`MAX_FUNCTION_DAYS`), and the site adds a free day before
+  and after (`BUFFER_DAYS`). The 2 gap days still come after that. `from` and `to` on a request are
+  the whole rental, and `functionFrom` and `functionTo` are the function.
+- Bookings entered in admin still use a first and last day, 2 to 7 days (`MIN_RENTAL_DAYS` and
+  `MAX_RENTAL_DAYS`), so exceptions are possible. They have no function days or price saved.
+- A dress has a fixed rental price covering one function day, and each extra one adds a fee: $10
+  (`DEFAULT_EXTRA_DAY_FEE`) unless the dress has its own. The price is still called `dailyRate` in
+  the database, so nothing had to be migrated.
+- The server works out the total and saves it on the request (`totalPrice`, in cents), so later price
+  changes don't affect it.
 - An accepted request can be cancelled only before its first day. After that the customer may
   have the dress, so its days stay taken.
 - The new request email to us has only the dress and dates. Customer details stay in `/admin`.
@@ -173,3 +187,5 @@
 - Dresses with no copies are left out of the home page (`getPublicDresses` in `src/lib/dresses.js`).
   Lint and build pass, but not yet checked in the browser
 - Dark mode, with a toggle in the header (`ThemeToggle`)
+- Requests by function day, with fixed prices and an extra day fee (`src/utils/rental.js`). Lint and
+  build pass, and the calendar and totals were checked in a browser with made-up taken dates

@@ -24,8 +24,9 @@ export default function QuickView({ dress, photos, onClose }) {
   const titleId = useId();
   const [photoIndex, setPhotoIndex] = useState(0);
   const [size, setSize] = useState(dress.sizes.length === 1 ? dress.sizes[0] : null);
+  // The days of the customer's function, not of the whole rental.
   const [range, setRange] = useState();
-  // Kept separate from `range`, which is incomplete while new dates are being picked.
+  // Kept separate from `range`, which changes while new dates are being picked.
   const [requestedRange, setRequestedRange] = useState();
   const [isRequesting, setIsRequesting] = useState(false);
   const photo = photos[photoIndex];

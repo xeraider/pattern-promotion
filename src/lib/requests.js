@@ -291,6 +291,10 @@ export async function getRequest(id) {
     size: request.size ?? "",
     from: request.from,
     to: request.to,
+    // Null for bookings entered in admin and older requests.
+    functionFrom: request.functionFrom ?? null,
+    functionTo: request.functionTo ?? null,
+    totalPrice: request.totalPrice ?? null,
     createdAt: request.createdAt,
     returnedAt: request.returnedAt ?? null,
     status: getBookingStatus(request, todayInNewZealand()),

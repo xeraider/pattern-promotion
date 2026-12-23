@@ -5,7 +5,8 @@ import AdminButton from "@/components/AdminButton/AdminButton";
 import StatusBadge from "@/components/StatusBadge/StatusBadge";
 import WorkflowCard, { WorkflowActions } from "@/components/WorkflowCard/WorkflowCard";
 import { BOOKING_STATUSES } from "@/utils/bookingStatus";
-import { formatDate, fromDateString } from "@/utils/dates";
+import { formatDate, formatDateRange, fromDateString } from "@/utils/dates";
+import { formatPrice } from "@/utils/money";
 import { decideRequest } from "./decideRequest";
 import styles from "./BookingManager.module.css";
 
@@ -166,6 +167,17 @@ function BookingOverview({ booking }) {
           </Detail>
           <Detail label="First day">{formatDate(fromDateString(booking.from))}</Detail>
           <Detail label="Last day">{formatDate(fromDateString(booking.to))}</Detail>
+          <Detail label="Function">
+            {booking.functionFrom
+              ? formatDateRange(
+                  fromDateString(booking.functionFrom),
+                  fromDateString(booking.functionTo),
+                )
+              : "–"}
+          </Detail>
+          <Detail label="Rental price">
+            {booking.totalPrice === null ? "–" : formatPrice(booking.totalPrice)}
+          </Detail>
           <Detail label="Delivery address">{booking.address || "–"}</Detail>
           <Detail label="Copy">
             {booking.copyCode ?? (booking.status === "pending" ? "Chosen when you accept" : "–")}
