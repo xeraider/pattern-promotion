@@ -16,9 +16,7 @@
   4. Try the photo zoom in the modal on a real phone, because touch was only simulated
   5. Optional: replace the small photos (300-430px wide) with larger originals in `/admin/stock`,
      because they look soft when zoomed
-  6. Reword "Shipping and Delivery" in `src/data/terms.js`: it asks for a delivery address and
-     doesn't mention pickup
-  7. Optional: delete copies still marked `isRetired: true` in `copies` in Atlas. They were
+  6. Optional: delete copies still marked `isRetired: true` in `copies` in Atlas. They were
      retired before retiring deleted copies
 - Before going live:
   1. Have someone qualified check the privacy and refund policies
@@ -51,6 +49,9 @@
   counted from.
 - Whether the refund policy's days "before rental" should count from the first rental day, which is
   now the day before the function.
+- How a picked-up dress is returned. The terms only say we'll give return instructions.
+- Whether to add "if you chose delivery" to the line in section 8 of the terms that tells customers to
+  check their delivery address.
 
 ## Still placeholders (fill in by hand)
 - Prices: a dress shows `[PRICE] / rental` until it has a rental price in `/admin/stock`.
@@ -72,6 +73,9 @@
   `cacheComponents` would otherwise keep it open.
 - The modal only offers sizes we own a copy of, and customers choose one before the dates.
 - The modal goes side by side at 880px, not 768px, because it is 832px wide.
+- On desktop the request form has a fixed height (812px, in `RequestForm.module.css`) that fits it with
+  pickup chosen, so the modal doesn't grow for the delivery address. The form scrolls instead. Update
+  the height if fields are added or removed.
 - The calendar uses the libraries behind shadcn/ui (React DayPicker and Radix Popover)
   with CSS Modules, because shadcn/ui itself needs Tailwind.
 - The calendar pop-up must stay inside the `<dialog>` (no Radix `Portal`), or it
@@ -207,3 +211,6 @@
 - Pickup or delivery on the request form, admin bookings and emails. Lint and build pass, and the
   request form was checked in a browser at phone and desktop sizes. The emails, booking page and
   admin form haven't been checked in use
+- The modal stays the same size when delivery is picked. Lint and build pass, and it was measured in a
+  browser at desktop and phone sizes
+- Terms section 10 covers pickup, and is now "Pickup, Shipping and Delivery". Lint and build pass
