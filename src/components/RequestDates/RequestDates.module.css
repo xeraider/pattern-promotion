@@ -42,7 +42,7 @@
 }
 
 .change {
-  color: var(--color-modal-accent);
+  color: var(--color-accent-text);
   font-size: 14px;
 }
 

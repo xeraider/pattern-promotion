@@ -67,7 +67,10 @@ export default function RequestForm({ dress, size, range, onChangeDates, onClose
         <p>
           Rental: {formatDateRange(fromDateString(rental.from), fromDateString(rental.to))}
         </p>
-        <p>Total: {formatPrice(total)}</p>
+        <p>
+          Total: {formatPrice(total)}
+          {deliveryMethod === "delivery" && " + delivery fee"}
+        </p>
         {datesError && (
           <p role="alert" className={styles.error}>
             {datesError}
@@ -103,16 +106,21 @@ export default function RequestForm({ dress, size, range, onChangeDates, onClose
         <p className={styles.muted}>We&apos;ll email you to arrange pickup.</p>
       )}
       {deliveryMethod === "delivery" && (
-        <Field
-          as="textarea"
-          label="Delivery address *"
-          name="address"
-          autoComplete="street-address"
-          rows={3}
-          required
-          values={values}
-          errors={errors}
-        />
+        <>
+          <p className={styles.muted}>
+            A delivery fee applies. We&apos;ll tell you the amount if we accept your request.
+          </p>
+          <Field
+            as="textarea"
+            label="Delivery address *"
+            name="address"
+            autoComplete="street-address"
+            rows={3}
+            required
+            values={values}
+            errors={errors}
+          />
+        </>
       )}
       <Field
         as="textarea"

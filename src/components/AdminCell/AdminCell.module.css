@@ -17,7 +17,7 @@
   align-items: center;
   gap: 6px;
   padding: 4px 0;
-  color: var(--color-modal-accent);
+  color: var(--color-accent-text);
   font-size: 13px;
   font-weight: 600;
   line-height: 20px;

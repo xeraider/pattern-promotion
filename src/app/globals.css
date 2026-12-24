@@ -6,38 +6,41 @@
   --display-light: block;
   --display-dark: none;
 
-  /* Colours (from the Figma "PP" design) */
-  --color-background: #ffffff;
-  --color-surface-muted: #f4f4f4;
-  --color-image-placeholder: #f5f5f5;
-  --color-text: #000000;
-  --color-text-muted: rgb(0 0 0 / 60%);
-  --color-text-subtle: rgb(0 0 0 / 50%);
-  --color-text-tagline: rgb(0 0 0 / 55%);
-  --color-border: rgb(0 0 0 / 10%);
-  --color-divider: rgb(199 197 197 / 60%);
-  --color-accent: #1b7ad3;
-  --color-accent-soft: #e8f2fb;
+  /* Colours */
+  --color-background: #f6f4f0;
+  --color-card: #ece8e0;
+  --color-surface-muted: #f6f4f0;
+  --color-image-placeholder: #e2ddd3;
+  --color-text: #23272a;
+  --color-text-muted: #5c5f60;
+  --color-text-subtle: #5c5f60;
+  --color-text-tagline: #5c5f60;
+  --color-border: #d8d2c7;
+  --color-divider: #d8d2c7;
+  --color-accent: #a65a4e;
+  --color-accent-text: #94493e; /* darker, so small text is readable on cards */
+  --color-accent-soft: #f0ddd6;
+  --color-dot: #b5b0a8; /* photo dots, except the current one */
   --color-on-accent: #ffffff;
   --color-error: #b3261e;
-  --color-hero: #f2efea;
-  --color-hero-text: #4a4038;
+  --color-hero: #ece8e0;
+  --color-hero-text: #23272a;
 
   /* Quick view modal */
-  --color-modal-text: #14171b;
-  --color-modal-text-muted: #4e545c;
-  --color-modal-border: #e0e4e8;
-  --color-modal-surface: #f3f4f5;
-  --color-modal-accent: #1468b7;
+  --color-modal-text: #23272a;
+  --color-modal-text-muted: #5c5f60;
+  --color-modal-border: #d8d2c7;
+  --color-modal-surface: #ece8e0;
+  --color-modal-accent: #a65a4e;
 
   /* Admin dashboard */
-  --color-admin-background: #f7f8fa;
+  --color-admin-background: #f6f4f0;
   --color-status-green: #285c48;
-  --color-status-green-soft: #e5f2eb;
+  --color-status-green-soft: #dde8dd;
   --color-status-amber: #80501a;
-  --color-status-amber-soft: #f9eedc;
-  --color-status-red-soft: #fbeae9;
-  --color-status-grey-soft: #eceef0;
+  --color-status-amber-soft: #f3e3c8;
+  --color-status-red-soft: #f3d9d5;
+  --color-status-grey-soft: #dfdad0;
 
   /* Fonts */
   --font-sans: var(--font-inter), system-ui, sans-serif;
@@ -57,35 +60,38 @@
   --display-light: none;
   --display-dark: block;
 
-  --color-background: #000000; /* matches the dark logo's background */
-  --color-surface-muted: #1e1e1e;
-  --color-image-placeholder: #1f1f1f;
-  --color-text: #f2f2f2;
-  --color-text-muted: rgb(255 255 255 / 60%);
-  --color-text-subtle: rgb(255 255 255 / 50%);
-  --color-text-tagline: rgb(255 255 255 / 55%);
-  --color-border: rgb(255 255 255 / 12%);
-  --color-divider: rgb(255 255 255 / 15%);
-  --color-accent: #4a9eea;
-  --color-accent-soft: #16283a;
-  --color-on-accent: #ffffff;
+  --color-background: #121214;
+  --color-card: #1c1c20;
+  --color-surface-muted: #121214;
+  --color-image-placeholder: #26262b;
+  --color-text: #f2efea;
+  --color-text-muted: #a9a6a1;
+  --color-text-subtle: #a9a6a1;
+  --color-text-tagline: #a9a6a1;
+  --color-border: #34343a;
+  --color-divider: #34343a;
+  --color-accent: #c9a96e;
+  --color-accent-text: #c9a96e;
+  --color-accent-soft: #2e281d;
+  --color-dot: #8a8780;
+  --color-on-accent: #121214;
   --color-error: #f2b8b5;
-  --color-hero: #2a2622;
-  --color-hero-text: #e6ddd3;
+  --color-hero: #1c1c20;
+  --color-hero-text: #f2efea;
 
-  --color-modal-text: #eceef0;
-  --color-modal-text-muted: #a5acb5;
-  --color-modal-border: #33383e;
-  --color-modal-surface: #1f2226;
-  --color-modal-accent: #4a9eea;
+  --color-modal-text: #f2efea;
+  --color-modal-text-muted: #a9a6a1;
+  --color-modal-border: #34343a;
+  --color-modal-surface: #1c1c20;
+  --color-modal-accent: #c9a96e;
 
-  --color-admin-background: #0f1012;
+  --color-admin-background: #121214;
   --color-status-green: #8fd1b3;
-  --color-status-green-soft: #1a3329;
+  --color-status-green-soft: #1f3329;
   --color-status-amber: #f0c58a;
-  --color-status-amber-soft: #3a2a14;
-  --color-status-red-soft: #3a1d1b;
-  --color-status-grey-soft: #2a2d31;
+  --color-status-amber-soft: #3a2c17;
+  --color-status-red-soft: #3b201d;
+  --color-status-grey-soft: #2c2c31;
 }
 
 @media (min-width: 768px) {

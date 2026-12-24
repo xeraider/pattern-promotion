@@ -52,7 +52,8 @@ src/
   utils/                  plain functions with no React, e.g. dates
   data/                   dress options (sizes), rental settings, site links, location, terms, privacy and refund policy text
 public/images/products/<slug>/    photos of the first 10 dresses
-public/images/            logo.svg, logo-mark.svg (phones), icons/ (menu, social, map pin, admin)
+public/images/            logo.svg, logo-mark.svg (phones) and their -dark versions, favicon-light.png and favicon-dark.png (tab icons, linked in layout.js), icons/ (menu, social, map pin, admin)
+public/favicon.ico        fallback tab icon. Don't put one in src/app/: Next.js would link it for light and dark
 scripts/hashPassword.mjs  makes the admin login settings
 docs/progress.md          what's done, what's next, decisions
 render.yaml               Render hosting settings (Blueprint). Secrets go in the Render dashboard

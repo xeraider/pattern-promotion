@@ -18,6 +18,9 @@
      because they look soft when zoomed
   6. Optional: delete copies still marked `isRetired: true` in `copies` in Atlas. They were
      retired before retiring deleted copies
+  7. Check the new colours in `/admin` and on the thank-you message, in light and dark mode. Also check
+     the tab icon in a real browser, with the device in light and then dark mode
+  8. Send a delivery request and accept it, to check the delivery fee wording in the emails
 - Before going live:
   1. Have someone qualified check the privacy and refund policies
   2. Check Render sets `x-forwarded-for` itself so visitors can't fake the first address. Render's
@@ -53,6 +56,9 @@
 - Whether to add "if you chose delivery" to the line in section 8 of the terms that tells customers to
   check their delivery address.
 
+- Whether to write the phone numbers on `/about` as `+64`. They start with `+0064`, which isn't a valid
+  prefix, so customers who dial it as shown may not get through.
+
 ## Still placeholders (fill in by hand)
 - Prices: a dress shows `[PRICE] / rental` until it has a rental price in `/admin/stock`.
 - V-Neck Bodycon Dress - Black in `/admin/stock`: material, fit and stretch.
@@ -64,8 +70,17 @@
 ## Decisions (and why)
 - Customers request dates and I confirm by hand. No online payment for now.
 - CSS Modules beside each component: styling stays separate but easy to find.
-- Design comes from the Figma file "PP" (Desktop and Mobile frames). Colours,
-  font (Inter) and spacing from it are CSS variables in `globals.css`.
+- Design comes from the Figma file "PP" (Desktop and Mobile frames). The font (Inter) and spacing
+  from it are CSS variables in `globals.css`. The colours no longer come from Figma.
+- Colours: cream with terracotta accents in light mode, near-black with gold accents in dark. Cards use
+  `--color-card`, and small accent text uses `--color-accent-text`, which is darker in light mode so it's
+  readable on cards.
+- The logo files have the page background colour inside them, so change them if `--color-background`
+  changes.
+- The tab icon follows the device's light or dark setting, not the header toggle. `favicon.ico` is in
+  `public/`, not `src/app/`, because Next.js would link it for both settings.
+- Photo dots are plain 8px circles: the accent colour for the current photo, grey (`--color-dot`) for
+  the rest.
 - The rent page (dress grid) is the landing page, `/`.
 - Clicking a card or its "Request dates" button opens the quick view modal on the same
   page, not a separate dress page.
@@ -104,8 +119,7 @@
   otherwise keep it. Unsent drafts are kept.
 - Both forms show their confirmation with `ThanksMessage`. On the Support page it's a card. In
   the modal it has no border, and "Back to home" closes the modal.
-- The confirmation uses the site's blue on a white page, not Figma's purple and grey, to match
-  the rest of the site.
+- The confirmation uses the site's colours, not Figma's purple and grey, to match the rest of the site.
 - The terms say "we" and "you", defined in the intro. Their section text is 14px throughout.
 - The terms, privacy and refund pages share `TermsContent`. Each one's text is in `src/data/`.
 - The footer links wrap on narrower desktop widths, because five don't fit on one row.
@@ -126,7 +140,7 @@
 - Social links with no URL are buttons that show a short "unavailable" message under the icons
   for 4 seconds, instead of broken links.
 - Uploaded photos are stored in MongoDB, shrunk to under 900 KB. The free plan holds 512 MB.
-- Admin uses Figma's layout in the site's blue, and says "Accepted" instead of "Confirmed".
+- Admin uses Figma's layout in the site's colours, and says "Accepted" instead of "Confirmed".
 - Customers choose 1 to 5 function days (`MAX_FUNCTION_DAYS`), and the site adds a free day before
   and after (`BUFFER_DAYS`). The 2 gap days still come after that. `from` and `to` on a request are
   the whole rental, and `functionFrom` and `functionTo` are the function.
@@ -138,7 +152,9 @@
 - The server works out the total and saves it on the request (`totalPrice`, in cents), so later price
   changes don't affect it.
 - Customers must choose pickup or delivery (`deliveryMethod`), with neither preselected so nobody sends
-  the wrong one by accident. Pickup details are arranged by email. The price is the same for both.
+  the wrong one by accident. Pickup details are arranged by email.
+- Deliveries have a fee. The form and emails say it applies, but the site doesn't store an amount: I
+  tell the customer after accepting. `totalPrice` doesn't include it.
 - A pickup never saves an address. Requests from before this choice have no `deliveryMethod`, so
   admin shows "–" and keeps their address.
 - An accepted request can be cancelled only before its first day. After that the customer may
@@ -214,3 +230,9 @@
 - The modal stays the same size when delivery is picked. Lint and build pass, and it was measured in a
   browser at desktop and phone sizes
 - Terms section 10 covers pickup, and is now "Pickup, Shipping and Delivery". Lint and build pass
+- About page: separate phone numbers for Auckland, and for Hamilton and other areas, with clearer headings
+- Delivery fee wording on the request form and in the emails. Lint and build pass, and the form was
+  checked in a browser. The emails haven't been checked
+- New colour scheme for light and dark mode, new logo files, and accent-coloured photo dots. Lint and build
+  pass, and the public pages were checked in a browser at phone and desktop sizes
+- Rounded light and dark tab icons, replacing the default Next.js one. Lint and build pass

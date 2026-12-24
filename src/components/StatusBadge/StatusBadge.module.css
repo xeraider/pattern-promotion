@@ -30,7 +30,7 @@
 
 .blue {
   background: var(--color-accent-soft);
-  color: var(--color-modal-accent);
+  color: var(--color-accent-text);
 }
 
 .red {

@@ -41,7 +41,7 @@
 
 .heading {
   font-size: 24px;
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.2;
 }
 
@@ -51,10 +51,10 @@
 }
 
 .term {
-  margin-bottom: 4px;
-  color: var(--color-text-muted);
-  font-size: 14px;
-  font-weight: 500;
+  margin-bottom: 8px;
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 600;
 }
 
 /* Long emails and addresses wrap instead of overflowing their column. */
@@ -62,6 +62,16 @@
   font-size: 18px;
   line-height: 1.4;
   overflow-wrap: anywhere;
+}
+
+.value + .value {
+  margin-top: 12px;
+}
+
+.area {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 14px;
 }
 
 @media (min-width: 768px) {

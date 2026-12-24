@@ -15,7 +15,7 @@
 }
 
 .reference {
-  color: var(--color-modal-accent);
+  color: var(--color-accent-text);
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;

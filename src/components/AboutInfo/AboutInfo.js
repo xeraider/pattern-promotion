@@ -19,7 +19,14 @@ export default function AboutInfo() {
         <dl className={styles.details}>
           <div>
             <dt className={styles.term}>Phone</dt>
-            <dd className={styles.value}>+0064 210 830 9105</dd>
+            <dd className={styles.value}>
+              <span className={styles.area}>Auckland</span>
+              +0064 220 990 429
+            </dd>
+            <dd className={styles.value}>
+              <span className={styles.area}>Hamilton and other areas</span>
+              +0064 210 830 9105
+            </dd>
           </div>
           <div>
             <dt className={styles.term}>Email</dt>
