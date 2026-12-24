@@ -11,6 +11,24 @@ const inter = Inter({
 export const metadata = {
   title: "Pattern Promotion",
   description: "Rent dresses at an affordable price.",
+  // The tab icon follows the device's light or dark setting, not the header toggle.
+  // public/favicon.ico is the fallback. In src/app/, Next.js would link it for both settings.
+  icons: {
+    icon: [
+      {
+        url: "/images/favicon-light.png",
+        type: "image/png",
+        sizes: "96x96",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "/images/favicon-dark.png",
+        type: "image/png",
+        sizes: "96x96",
+        media: "(prefers-color-scheme: dark)",
+      },
+    ],
+  },
 };
 
 // Runs before the first paint, so the page never flashes the wrong theme.

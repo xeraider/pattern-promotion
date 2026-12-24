@@ -55,7 +55,7 @@
 .textButton {
   border: none;
   background: none;
-  color: var(--color-modal-accent);
+  color: var(--color-accent-text);
   cursor: pointer;
   font-family: inherit;
 }

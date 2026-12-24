@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import styles from "./ThanksMessage.module.css";
 
@@ -15,7 +14,7 @@ export default function ThanksMessage({ title, children, onClose }) {
   return (
     <section className={onClose ? styles.thanks : `${styles.thanks} ${styles.card}`}>
       <div className={styles.badge}>
-        <Image src="/images/icons/check.svg" alt="" width={26} height={26} />
+        <span aria-hidden="true" className={styles.tick} />
       </div>
       <div className={styles.message}>
         <Heading ref={focusOnAppear} tabIndex={-1} className={styles.title}>

@@ -15,7 +15,7 @@ const emails = {
   accepted: {
     subject: "Your request has been accepted",
     opening: "Good news: we've accepted your rental request.",
-    closing: "We'll contact you about payment and delivery.",
+    closing: "We'll contact you about payment and delivery, including the delivery fee.",
     pickupClosing: "We'll contact you about payment and pickup.",
   },
   declined: {
@@ -67,7 +67,10 @@ function describeRental({
   const lines = [`Dress: ${dressName}`, `Size: ${size}`];
   if (functionFrom) lines.push(`Function: ${describeDates(functionFrom, functionTo)}`);
   lines.push(`Rental dates: ${describeDates(from, to)}`);
-  if (totalPrice) lines.push(`Rental price: ${formatPrice(totalPrice)}`);
+  if (totalPrice) {
+    const feeNote = deliveryMethod === "delivery" ? " (delivery fee not included)" : "";
+    lines.push(`Rental price: ${formatPrice(totalPrice)}${feeNote}`);
+  }
   if (deliveryMethod) lines.push(`Pickup or delivery: ${DELIVERY_METHODS[deliveryMethod]}`);
   return lines.join("\n");
 }

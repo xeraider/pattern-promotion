@@ -38,7 +38,7 @@
   padding-bottom: 3px;
   border: none;
   border-radius: 50%;
-  background: rgb(255 255 255 / 85%);
+  background: color-mix(in srgb, var(--color-background) 85%, transparent);
   color: var(--color-text);
   cursor: pointer;
   font-family: inherit;
@@ -76,13 +76,12 @@
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: rgb(255 255 255 / 60%);
-  box-shadow: 0 0 2px rgb(0 0 0 / 40%);
+  background: var(--color-dot);
   cursor: pointer;
 }
 
 .dot[aria-current="true"] {
-  background: var(--color-background);
+  background: var(--color-accent);
 }
 
 .arrow:focus-visible,
